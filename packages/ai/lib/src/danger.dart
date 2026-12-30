@@ -7,9 +7,15 @@ import 'analysis.dart';
 /// ponytail: hand-tuned heuristics (genbutsu, suji, kabe, visible honors) on
 /// rough deal-in rates; a fitted model from logged games can replace them.
 class Danger {
-  Danger(this.v, this.unseen);
+  Danger(this.v, this.unseen, {this.rng, this.samples = 0});
 
   final TableView v;
+
+  /// With [samples] > 0, opponents who are likely tenpai get their deal-in
+  /// odds from sampled hands ([sampledWaits]) instead of the suji/kabe table.
+  final Rng? rng;
+  final int samples;
+  final _sampled = <int, List<double>?>{};
 
   /// Unseen copies per kind, from the viewer's side.
   final List<int> unseen;
@@ -56,6 +62,10 @@ class Danger {
   double dealIn(int opp, int kind) {
     final safe = safeAgainst(opp);
     if (safe.contains(kind)) return 0;
+    if (samples > 0 && threat(opp) >= 0.35) {
+      final w = _sampled.putIfAbsent(opp, () => sampledWaits(opp, safe));
+      if (w != null) return w[kind];
+    }
     if (kind >= 27) {
       return switch (unseen[kind]) {
         0 => 0,
@@ -89,6 +99,86 @@ class Danger {
     if (blockedBelow && blockedAbove) p *= 0.4;
     if (doraKinds(v).contains(kind)) p *= 1.2;
     return p;
+  }
+
+  /// Share of sampled tenpai hands of [opp] that wait on each kind, or null
+  /// when too few samples survive.
+  ///
+  /// A hand is a random complete hand (sets and a pair) built from the
+  /// unseen tiles, minus one random tile; it is kept only if none of its
+  /// waits is in [safe] (furiten for them). That conditioning alone produces
+  /// suji, kabe and the late-tile reads the table above approximates.
+  List<double>? sampledWaits(int opp, Set<int> safe) {
+    final r = rng!;
+    final n = 13 - 3 * v.melds[opp].length;
+    final hits = List<double>.filled(34, 0);
+    var kept = 0;
+    for (var i = 0; i < samples; i++) {
+      final c = _completeHand(n + 1, r);
+      if (c == null) continue;
+      // Remove one tile, weighted by count: that is their winning tile.
+      var pick = r.nextInt(n + 1);
+      for (var k = 0; k < 34; k++) {
+        if (pick < c[k]) {
+          c[k]--;
+          break;
+        }
+        pick -= c[k];
+      }
+      final waits = waitKinds(c);
+      if (waits.isEmpty || waits.any(safe.contains)) continue;
+      kept++;
+      for (final k in waits) {
+        hits[k]++;
+      }
+    }
+    if (kept < samples ~/ 10) return null;
+    // A wait is hit only by tiles still unseen; scale by availability.
+    return [for (var k = 0; k < 34; k++) hits[k] / kept];
+  }
+
+  /// Random counts of [size] tiles (3k+2) forming k sets and a pair, drawn
+  /// from the unseen tiles; null if the attempt runs out of tiles.
+  List<int>? _completeHand(int size, Rng r) {
+    final left = [...unseen];
+    final c = List<int>.filled(34, 0);
+    int? randomKind(bool Function(int) ok) {
+      for (var t = 0; t < 40; t++) {
+        final k = r.nextInt(34);
+        if (ok(k)) return k;
+      }
+      return null;
+    }
+
+    final pair = randomKind((k) => left[k] >= 2);
+    if (pair == null) return null;
+    left[pair] -= 2;
+    c[pair] += 2;
+    for (var s = 0; s < (size - 2) ~/ 3; s++) {
+      // Runs are about three times as common as triplets in real hands.
+      if (r.nextInt(4) > 0) {
+        final k = randomKind(
+          (k) =>
+              k < 27 &&
+              k % 9 <= 6 &&
+              left[k] > 0 &&
+              left[k + 1] > 0 &&
+              left[k + 2] > 0,
+        );
+        if (k != null) {
+          for (var d = 0; d < 3; d++) {
+            left[k + d]--;
+            c[k + d]++;
+          }
+          continue;
+        }
+      }
+      final k = randomKind((k) => left[k] >= 3);
+      if (k == null) return null;
+      left[k] -= 3;
+      c[k] += 3;
+    }
+    return c;
   }
 
   /// Expected points lost by discarding [kind], over every opponent.

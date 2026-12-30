@@ -5,6 +5,7 @@ import 'rng.dart';
 import 'game.dart';
 import 'rules.dart';
 import 'scoring.dart';
+import 'shanten.dart';
 import 'shape.dart';
 import 'tile.dart';
 
@@ -186,12 +187,14 @@ class Kyoku {
       for (final t in hand) {
         if (!_kuikae.contains(t.kind)) out.add(Discard(seat, t));
       }
-      if (_canDeclareRiichi(seat)) {
+      if (_canDeclareRiichi(seat) && shanten(kindCounts(hand)) <= 0) {
+        final tenpaiAfter = <int, bool>{};
         for (final t in hand) {
-          final rest = _bump(kindCounts(hand), t.kind, -1);
-          if (waitKinds(rest).isNotEmpty) {
-            out.add(Discard(seat, t, riichi: true));
-          }
+          final ok = tenpaiAfter.putIfAbsent(
+            t.kind,
+            () => waitKinds(_bump(kindCounts(hand), t.kind, -1)).isNotEmpty,
+          );
+          if (ok) out.add(Discard(seat, t, riichi: true));
         }
       }
     }

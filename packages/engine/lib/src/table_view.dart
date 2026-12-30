@@ -59,7 +59,11 @@ class TableView {
   /// 0 East .. 3 North for [s].
   int seatWind(int s) => (s - dealer) % 4;
 
+  /// Every event applied so far, as received.
+  final log = <Map<String, Object?>>[];
+
   void apply(Map<String, Object?> e) {
+    log.add(e);
     switch (e['t']) {
       case 'kyokuStarted':
         final setup = e['setup'] as Map<String, Object?>;

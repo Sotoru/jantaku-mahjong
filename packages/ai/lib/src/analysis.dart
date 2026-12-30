@@ -32,6 +32,34 @@ int ukeire(List<int> c, List<int> unseen, [int? s]) {
   return n;
 }
 
+/// Two-step acceptance of [c] (3n+1 tiles): for each unseen draw that lowers
+/// the shanten, the best [ukeire] left after the best discard, weighted by
+/// the draw's copies. Ranks shapes by how fast they keep improving, not just
+/// by how many tiles improve them once.
+int ukeire2(List<int> c, List<int> unseen, [int? s]) {
+  s ??= shanten(c);
+  var total = 0;
+  for (var k = 0; k < 34; k++) {
+    if (unseen[k] == 0 || c[k] == 4) continue;
+    c[k]++;
+    if (shanten(c) < s) {
+      unseen[k]--;
+      var best = 0;
+      for (var d = 0; d < 34; d++) {
+        if (c[d] == 0) continue;
+        c[d]--;
+        final sd = shanten(c);
+        if (sd < s) best = max(best, ukeire(c, unseen, sd));
+        c[d]++;
+      }
+      unseen[k]++;
+      total += (unseen[k]) * best;
+    }
+    c[k]--;
+  }
+  return total;
+}
+
 /// Kinds whose copies are dora for this table (indicators may repeat).
 List<int> doraKinds(TableView v) => [
   for (final t in v.doraIndicators) doraKind(t.kind),
