@@ -63,6 +63,7 @@ class _Link implements Link {
   void send(String m) {
     if (_ws.readyState == WebSocket.open) _ws.add(m);
   }
+
   @override
   Future<void> close() => _ws.close();
 }
