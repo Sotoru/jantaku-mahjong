@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../net/host_server.dart';
 import '../net/ws_link.dart';
+import '../content/campaign.dart';
+import '../profile.dart';
 import '../settings.dart';
 import 'bot_runner.dart';
 
@@ -82,11 +84,16 @@ class GameController extends Notifier<GameSnapshot?> {
 
   bool get _assist => ref.read(settingsProvider).assist != Assist.off;
 
-  RoomConfig _config({String? code, int? turnSeconds}) {
+  RoomConfig _config({
+    String? code,
+    int? turnSeconds,
+    BotLevel? level,
+    GameLength? length,
+  }) {
     final s = ref.read(settingsProvider);
     return RoomConfig(
-      length: s.length,
-      botLevel: s.level,
+      length: length ?? s.length,
+      botLevel: level ?? s.level,
       code: code,
       turnSeconds: turnSeconds,
       botDelayMs: s.speed.delay.inMilliseconds,
@@ -94,11 +101,23 @@ class GameController extends Notifier<GameSnapshot?> {
     );
   }
 
-  /// A solo game against three bots, started right away.
-  void startSolo({int? seed, bool autoplay = false}) {
+  /// Campaign stage being played, recorded when the game ends.
+  int? stage;
+  bool _stageRecorded = false;
+
+  /// A solo game against three bots, started right away. A campaign [stage]
+  /// fixes the bot level and length.
+  void startSolo({int? seed, bool autoplay = false, int? stage}) {
     _teardown();
     role = Role.solo;
-    final r = room = HostRoom(_config(), seed: seed, runBot: runBot);
+    this.stage = stage;
+    _stageRecorded = false;
+    final st = stage == null ? null : campaign[stage];
+    final r = room = HostRoom(
+      _config(level: st?.level, length: st?.length),
+      seed: seed,
+      runBot: runBot,
+    );
     _joinLocal(autoplay: autoplay);
     // Deal once our own hello has seated us.
     late final StreamSubscription<void> once;
@@ -125,6 +144,8 @@ class GameController extends Notifier<GameSnapshot?> {
     final j = jsonDecode(raw) as Map<String, Object?>;
     _teardown();
     role = Role.values.byName(j['role'] as String);
+    stage = j['stage'] as int?;
+    _stageRecorded = false;
     final r = room = HostRoom.restore(
       j['room'] as Map<String, Object?>,
       runBot: runBot,
@@ -159,6 +180,7 @@ class GameController extends Notifier<GameSnapshot?> {
           'role': role.name,
           'name': r.seats[c.seat!].name,
           'token': c.token,
+          'stage': ?stage,
           'room': r.save(),
         }),
       );
@@ -294,6 +316,7 @@ class GameController extends Notifier<GameSnapshot?> {
   }
 
   void _teardown() {
+    stage = null;
     _saveTimer?.cancel();
     _saveTimer = null;
     _sub?.cancel();
@@ -349,6 +372,20 @@ class GameController extends Notifier<GameSnapshot?> {
       verdicts: List.unmodifiable(_verdicts),
     );
     _scheduleSave();
+    final st = stage;
+    if (st != null && phase == Phase.gameOver && !_stageRecorded) {
+      _stageRecorded = true;
+      final scores = c.finalScores!;
+      final me = c.seat!;
+      final rank =
+          1 +
+          [
+            for (var s = 0; s < 4; s++)
+              if (scores[s] > scores[me] || scores[s] == scores[me] && s < me)
+                s,
+          ].length;
+      ref.read(profileProvider.notifier).stagePlayed(st, rank);
+    }
     final bot = _autoplay;
     if (bot != null && v != null && c.legal.isNotEmpty) {
       final cmd = bot.decide(v, c.legal);

@@ -901,6 +901,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Declare kan: the hand stays as fast and a new dora is revealed.'**
   String get hintKan;
+
+  /// No description provided for @academy.
+  ///
+  /// In en, this message translates to:
+  /// **'Academy'**
+  String get academy;
+
+  /// No description provided for @glossary.
+  ///
+  /// In en, this message translates to:
+  /// **'Glossary'**
+  String get glossary;
+
+  /// No description provided for @puzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzles'**
+  String get puzzles;
+
+  /// No description provided for @campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get campaign;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @practiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practiceStart;
+
+  /// No description provided for @lessonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get lessonDone;
+
+  /// No description provided for @practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice: {n} of {total} solved'**
+  String practice(int n, int total);
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @yakumanHan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yakuman ×{n}'**
+  String yakumanHan(int n);
+
+  /// No description provided for @hanClosedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} han, closed only'**
+  String hanClosedOnly(int n);
+
+  /// No description provided for @hanOpenClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{closed} han closed, {open} open'**
+  String hanOpenClosed(int closed, int open);
+
+  /// No description provided for @puzzleWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the waits'**
+  String get puzzleWaits;
+
+  /// No description provided for @puzzleDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Best discard'**
+  String get puzzleDiscard;
+
+  /// No description provided for @puzzleScore.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is it?'**
+  String get puzzleScore;
+
+  /// No description provided for @puzzleDefense.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe tile'**
+  String get puzzleDefense;
+
+  /// No description provided for @puzzleEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get puzzleEasy;
+
+  /// No description provided for @puzzleMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get puzzleMedium;
+
+  /// No description provided for @puzzleHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get puzzleHard;
+
+  /// No description provided for @puzzleStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{solved} solved of {tried}'**
+  String puzzleStats(int solved, int tried);
+
+  /// No description provided for @campaignIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Climb the ranks: each stage is a solo game against stronger bots. Finish at the place shown or better to unlock the next.'**
+  String get campaignIntro;
+
+  /// No description provided for @needRank.
+  ///
+  /// In en, this message translates to:
+  /// **'finish {n}° or better'**
+  String needRank(int n);
+
+  /// No description provided for @bestRank.
+  ///
+  /// In en, this message translates to:
+  /// **'best {n}°'**
+  String bestRank(int n);
+
+  /// No description provided for @qWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'This hand is in tenpai. Which tiles win?'**
+  String get qWaits;
+
+  /// No description provided for @qDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Which discard keeps the hand fastest?'**
+  String get qDiscard;
+
+  /// No description provided for @qScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{who}: how many points?'**
+  String qScore(String who);
+
+  /// No description provided for @qDefense.
+  ///
+  /// In en, this message translates to:
+  /// **'An opponent declared riichi. Which of your tiles is 100% safe?'**
+  String get qDefense;
+
+  /// No description provided for @dealerRon.
+  ///
+  /// In en, this message translates to:
+  /// **'The dealer wins by ron'**
+  String get dealerRon;
+
+  /// No description provided for @nonDealerRon.
+  ///
+  /// In en, this message translates to:
+  /// **'A non-dealer wins by ron'**
+  String get nonDealerRon;
+
+  /// No description provided for @pickWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Select every winning tile, then check.'**
+  String get pickWaits;
+
+  /// No description provided for @check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get check;
+
+  /// No description provided for @doraIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Dora indicator'**
+  String get doraIndicator;
+
+  /// No description provided for @dealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get dealer;
+
+  /// No description provided for @nonDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-dealer'**
+  String get nonDealer;
+
+  /// No description provided for @roundEastSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'East round, seat {wind}'**
+  String roundEastSeat(String wind);
+
+  /// No description provided for @riichiRiver.
+  ///
+  /// In en, this message translates to:
+  /// **'The riichi player\'s river:'**
+  String get riichiRiver;
+
+  /// No description provided for @yourHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hand:'**
+  String get yourHand;
+
+  /// No description provided for @correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get correct;
+
+  /// No description provided for @wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite.'**
+  String get wrong;
+
+  /// No description provided for @nextPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle'**
+  String get nextPuzzle;
+
+  /// No description provided for @answerWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits: {tiles}'**
+  String answerWaits(String tiles);
+
+  /// No description provided for @answerDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest shanten first, then the most useful tiles:'**
+  String get answerDiscard;
+
+  /// No description provided for @answerScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment: {points} points'**
+  String answerScore(int points);
+
+  /// No description provided for @answerDefense.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe: {tiles}. They are in the riichi player\'s river, so a ron on them would be furiten.'**
+  String answerDefense(String tiles);
+
+  /// No description provided for @campaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank: {rank}'**
+  String campaignTitle(String rank);
+
+  /// No description provided for @learn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get learn;
+
+  /// No description provided for @forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get forward;
 }
 
 class _AppLocalizationsDelegate

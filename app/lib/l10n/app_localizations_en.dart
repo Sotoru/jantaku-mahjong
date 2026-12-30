@@ -470,4 +470,174 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hintKan =>
       'Declare kan: the hand stays as fast and a new dora is revealed.';
+
+  @override
+  String get academy => 'Academy';
+
+  @override
+  String get glossary => 'Glossary';
+
+  @override
+  String get puzzles => 'Puzzles';
+
+  @override
+  String get campaign => 'Campaign';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get practiceStart => 'Practice';
+
+  @override
+  String get lessonDone => 'Done';
+
+  @override
+  String practice(int n, int total) {
+    return 'Practice: $n of $total solved';
+  }
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String yakumanHan(int n) {
+    return 'Yakuman ×$n';
+  }
+
+  @override
+  String hanClosedOnly(int n) {
+    return '$n han, closed only';
+  }
+
+  @override
+  String hanOpenClosed(int closed, int open) {
+    return '$closed han closed, $open open';
+  }
+
+  @override
+  String get puzzleWaits => 'Find the waits';
+
+  @override
+  String get puzzleDiscard => 'Best discard';
+
+  @override
+  String get puzzleScore => 'How much is it?';
+
+  @override
+  String get puzzleDefense => 'Safe tile';
+
+  @override
+  String get puzzleEasy => 'Easy';
+
+  @override
+  String get puzzleMedium => 'Medium';
+
+  @override
+  String get puzzleHard => 'Hard';
+
+  @override
+  String puzzleStats(int solved, int tried) {
+    return '$solved solved of $tried';
+  }
+
+  @override
+  String get campaignIntro =>
+      'Climb the ranks: each stage is a solo game against stronger bots. Finish at the place shown or better to unlock the next.';
+
+  @override
+  String needRank(int n) {
+    return 'finish $n° or better';
+  }
+
+  @override
+  String bestRank(int n) {
+    return 'best $n°';
+  }
+
+  @override
+  String get qWaits => 'This hand is in tenpai. Which tiles win?';
+
+  @override
+  String get qDiscard => 'Which discard keeps the hand fastest?';
+
+  @override
+  String qScore(String who) {
+    return '$who: how many points?';
+  }
+
+  @override
+  String get qDefense =>
+      'An opponent declared riichi. Which of your tiles is 100% safe?';
+
+  @override
+  String get dealerRon => 'The dealer wins by ron';
+
+  @override
+  String get nonDealerRon => 'A non-dealer wins by ron';
+
+  @override
+  String get pickWaits => 'Select every winning tile, then check.';
+
+  @override
+  String get check => 'Check';
+
+  @override
+  String get doraIndicator => 'Dora indicator';
+
+  @override
+  String get dealer => 'Dealer';
+
+  @override
+  String get nonDealer => 'Non-dealer';
+
+  @override
+  String roundEastSeat(String wind) {
+    return 'East round, seat $wind';
+  }
+
+  @override
+  String get riichiRiver => 'The riichi player\'s river:';
+
+  @override
+  String get yourHand => 'Your hand:';
+
+  @override
+  String get correct => 'Correct!';
+
+  @override
+  String get wrong => 'Not quite.';
+
+  @override
+  String get nextPuzzle => 'Next puzzle';
+
+  @override
+  String answerWaits(String tiles) {
+    return 'Waits: $tiles';
+  }
+
+  @override
+  String get answerDiscard =>
+      'Lowest shanten first, then the most useful tiles:';
+
+  @override
+  String answerScore(int points) {
+    return 'Payment: $points points';
+  }
+
+  @override
+  String answerDefense(String tiles) {
+    return 'Safe: $tiles. They are in the riichi player\'s river, so a ron on them would be furiten.';
+  }
+
+  @override
+  String campaignTitle(String rank) {
+    return 'Rank: $rank';
+  }
+
+  @override
+  String get learn => 'Learn';
+
+  @override
+  String get forward => 'Next';
 }

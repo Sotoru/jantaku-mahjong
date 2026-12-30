@@ -309,5 +309,152 @@
   "hintPassNoYaku": "Pass: opening the hand would leave it without a yaku.",
   "hintPassSlow": "Pass: the call does not speed the hand up enough.",
   "hintPassDefend": "Pass: a riichi is out and the hand is too slow to open.",
-  "hintKan": "Declare kan: the hand stays as fast and a new dora is revealed."
+  "hintKan": "Declare kan: the hand stays as fast and a new dora is revealed.",
+  "academy": "Academy",
+  "glossary": "Glossary",
+  "puzzles": "Puzzles",
+  "campaign": "Campaign",
+  "back": "Back",
+  "practiceStart": "Practice",
+  "lessonDone": "Done",
+  "practice": "Practice: {n} of {total} solved",
+  "@practice": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "search": "Search",
+  "yakumanHan": "Yakuman ×{n}",
+  "@yakumanHan": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hanClosedOnly": "{n} han, closed only",
+  "@hanClosedOnly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hanOpenClosed": "{closed} han closed, {open} open",
+  "@hanOpenClosed": {
+    "placeholders": {
+      "closed": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "puzzleWaits": "Find the waits",
+  "puzzleDiscard": "Best discard",
+  "puzzleScore": "How much is it?",
+  "puzzleDefense": "Safe tile",
+  "puzzleEasy": "Easy",
+  "puzzleMedium": "Medium",
+  "puzzleHard": "Hard",
+  "puzzleStats": "{solved} solved of {tried}",
+  "@puzzleStats": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "tried": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignIntro": "Climb the ranks: each stage is a solo game against stronger bots. Finish at the place shown or better to unlock the next.",
+  "needRank": "finish {n}° or better",
+  "@needRank": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bestRank": "best {n}°",
+  "@bestRank": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qWaits": "This hand is in tenpai. Which tiles win?",
+  "qDiscard": "Which discard keeps the hand fastest?",
+  "qScore": "{who}: how many points?",
+  "@qScore": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "qDefense": "An opponent declared riichi. Which of your tiles is 100% safe?",
+  "dealerRon": "The dealer wins by ron",
+  "nonDealerRon": "A non-dealer wins by ron",
+  "pickWaits": "Select every winning tile, then check.",
+  "check": "Check",
+  "doraIndicator": "Dora indicator",
+  "dealer": "Dealer",
+  "nonDealer": "Non-dealer",
+  "roundEastSeat": "East round, seat {wind}",
+  "@roundEastSeat": {
+    "placeholders": {
+      "wind": {
+        "type": "String"
+      }
+    }
+  },
+  "riichiRiver": "The riichi player's river:",
+  "yourHand": "Your hand:",
+  "correct": "Correct!",
+  "wrong": "Not quite.",
+  "nextPuzzle": "Next puzzle",
+  "answerWaits": "Waits: {tiles}",
+  "@answerWaits": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "answerDiscard": "Lowest shanten first, then the most useful tiles:",
+  "answerScore": "Payment: {points} points",
+  "@answerScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "answerDefense": "Safe: {tiles}. They are in the riichi player's river, so a ron on them would be furiten.",
+  "@answerDefense": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignTitle": "Rank: {rank}",
+  "@campaignTitle": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "learn": "Learn",
+  "forward": "Next"
 }

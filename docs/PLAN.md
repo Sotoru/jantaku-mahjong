@@ -54,7 +54,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione ✅ |
 | 6 | Host migration ✅ |
 | 7 | Tutor e partita guidata ✅ |
-| 8 | Contenuti: Accademia, Campagna, Puzzle, glossario |
+| 8 | Contenuti: Accademia, Campagna, Puzzle, glossario ✅ |
 | 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN |
 | 10 | Audio e rifinitura → v1.0 |
 
@@ -215,3 +215,20 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - il rischio mostrato è la stima a tabella dei bot (suji, kabe, genbutsu), non una probabilità misurata;
   - il giudizio confronta solo con la scelta del bot avanzato: una mossa da esperto diversa può risultare "imprecisione";
   - niente analisi a posteriori della partita intera: arriva con i replay in fase 9.
+
+## Fase 8: note di implementazione
+- **Puzzle** (`packages/ai/lib/src/puzzle.dart`, Dart puro): generati da un seme, quindi infiniti e riproducibili. Quattro tipi, ciascuno in tre livelli:
+  - *trova le attese*: mano in tenpai, si selezionano tutte le tessere vincenti. Il livello sale con meno semi e più attese (difficile = un solo seme, tre attese o più);
+  - *scarto migliore*: 14 tessere a 1–2 shanten. La risposta ha lo shanten più basso e più tessere utili; il livello dipende dallo scarto fra la migliore e la seconda;
+  - *quanto vale*: mano chiusa vinta di ron, quattro pagamenti fra cui scegliere. Il riichi entra dal medio e il mazziere nel difficile; le alternative sbagliate sono valori plausibili con ±1 han, ±10 fu o il pagamento dell'altro tipo di posto. Il punteggio viene dal motore validato in fase 2;
+  - *tessera sicura*: fiume di chi è in riichi e propria mano, si cerca il genbutsu (nel difficile ce n'è uno solo).
+- **Accademia** (`app/lib/content/academy.dart`): 10 lezioni in italiano e inglese con esempi di tessere (tessere, mano vincente, turni e chiamate, attese, yaku, efficienza, riichi e furiten, punteggio, difesa, la partita). Quattro lezioni finiscono con tre puzzle da risolvere.
+- **Glossario** (`app/lib/content/glossary.dart`): circa 90 voci con romaji, kanji, spiegazione e quando serve un esempio di tessere. Ci sono tutti gli yaku del motore con gli han da chiusa e da aperta, e un test controlla che non ne manchi nessuno. Si può cercare per nome, kanji o testo.
+- **Campagna** (`app/lib/content/campaign.dart`): 10 gradi da 10 kyū a Yondan. Ogni grado è una partita da solo con un livello di bot, una durata e un piazzamento minimo; superarlo sblocca il successivo. Il grado raggiunto compare nel menu e una partita di campagna salvata riprende come tale.
+- **Progressi** (`app/lib/profile.dart`): lezioni fatte, puzzle risolti e tentati per tipo e livello, miglior piazzamento per grado. È un JSON in `shared_preferences`, che passa a SQLite in fase 9.
+- I testi lunghi stanno in Dart come coppie it/en; gli ARB tengono solo le stringhe brevi dell'interfaccia.
+- **Test**: ogni tipo e livello di puzzle su 40 semi (valido, riproducibile, risposta coerente con shanten, attese e punteggio), tutti gli esempi di tessere leggibili, tutte le lezioni lette fino in fondo, un puzzle risolto che finisce nel profilo, la ricerca nel glossario, una partita di campagna completa che registra il piazzamento.
+- **Limiti noti**:
+  - i puzzle di punteggio usano solo mani chiuse vinte di ron, senza tsumo, honba e mani aperte;
+  - i puzzle di difesa insegnano solo il genbutsu; suji e kabe sono spiegati nell'Accademia ma non hanno ancora esercizi propri;
+  - i progressi non si esportano finché non arriva la fase 9.

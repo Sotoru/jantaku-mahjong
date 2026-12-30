@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../game/controller.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
+import '../profile.dart';
 import 'labels.dart';
+import 'learn.dart';
 import 'lan.dart';
 import 'table.dart';
 
@@ -74,6 +76,46 @@ class MenuScreen extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                icon: const Icon(Icons.military_tech),
+                label: Text(switch (campaignTitle(
+                  ref.watch(profileProvider).campaign,
+                )) {
+                  final t? => '${l.campaign} · $t',
+                  null => l.campaign,
+                }),
+                onPressed: () => _push(context, const CampaignScreen()),
+              ),
+              const SizedBox(height: 16),
+              Text(l.learn, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.menu_book),
+                      label: Text(l.academy),
+                      onPressed: () => _push(context, const AcademyScreen()),
+                    ),
+                  ),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.extension),
+                      label: Text(l.puzzles),
+                      onPressed: () => _push(context, const PuzzleMenuScreen()),
+                    ),
+                  ),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.translate),
+                      label: Text(l.glossary),
+                      onPressed: () => _push(context, const GlossaryScreen()),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               OutlinedButton.icon(
                 icon: const Icon(Icons.wifi_tethering),
                 label: Text(l.hostGame),
@@ -159,6 +201,10 @@ class MenuScreen extends ConsumerWidget {
       ),
     );
   }
+
+  void _push(BuildContext context, Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Widget _choice<T>(
     String title,
