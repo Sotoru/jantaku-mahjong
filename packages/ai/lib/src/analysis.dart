@@ -175,3 +175,29 @@ class Tenpai {
 double hitChance(int outs, int pool, double draws) => pool <= 0 || outs <= 0
     ? 0
     : 1 - pow(1 - min(1.0, outs / pool), draws).toDouble();
+
+/// Whether an open hand made of [tiles] (+ [extra] about to be melded) and
+/// the seat's melds can still have a yaku: tanyao, yakuhai, honitsu/chinitsu
+/// or toitoi.
+bool openYakuPath(
+  TableView v,
+  List<Tile> tiles, {
+  List<Tile> extra = const [],
+}) {
+  final melds = v.melds[v.seat];
+  final all = [...tiles, ...extra, for (final m in melds) ...m.tiles];
+  final kinds = all.map((t) => t.kind).toList();
+  if (kinds.every((k) => !isTerminalOrHonor(k))) return true;
+  final c = kindCounts(all);
+  for (var k = 27; k < 34; k++) {
+    if (isYakuhai(v, v.seat, k) && c[k] >= 2) return true;
+  }
+  final suits = {
+    for (final k in kinds)
+      if (k < 27) k ~/ 9,
+  };
+  if (suits.length <= 1) return true;
+  final pairsOrBetter = c.where((n) => n >= 2).length;
+  final noRuns = melds.every((m) => m.type != MeldType.chi);
+  return noRuns && pairsOrBetter >= 4;
+}

@@ -65,6 +65,24 @@ void main() {
     await room.close();
   });
 
+  test('who plays with the tutor is shown to the whole table', () async {
+    final room = HostRoom(fast, seed: 3);
+    final a = BotClient(room, name: 'a');
+    final b = BotClient(room, name: 'b');
+    await until(() => b.client.seat == 1);
+    a.client.setAssist(true);
+    await until(
+      () => b.client.players.isNotEmpty && b.client.players[0].assist,
+    );
+    expect(
+      [for (final p in b.client.players) p.assist],
+      [true, false, false, false],
+    );
+    a.client.setAssist(false);
+    await until(() => !b.client.players[0].assist);
+    await room.close();
+  });
+
   test('clients only ever see their own hand', () async {
     final room = HostRoom(fast, seed: 5);
     final a = BotClient(room, name: 'a');

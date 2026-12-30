@@ -12,6 +12,7 @@ import '../settings.dart';
 import 'hand_end.dart';
 import 'labels.dart';
 import 'tile.dart';
+import 'tutor.dart';
 
 class TableScreen extends ConsumerStatefulWidget {
   const TableScreen({super.key});
@@ -27,6 +28,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   /// Seat shown at the bottom, and player names from the lobby.
   int _me = 0;
   List<String> _names = const [];
+  List<bool> _assisted = const [];
 
   /// Seat [offset] places to the right of [_me] (1 right, 2 across, 3 left).
   int _rel(int offset) => (_me + offset) % 4;
@@ -147,13 +149,24 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final me = snap.seat < 0 ? 0 : snap.seat;
     _me = me;
     _names = [for (final p in snap.players) p.name];
+    _assisted = [for (final p in snap.players) p.assist];
     // Hand of 14 plus melds must fit the width; rivers scale with the rest.
     // ponytail: sizes from fixed ratios; a per-device tile-size setting comes
     // with accessibility options.
-    final handW = min(box.maxWidth / 19, box.maxHeight / 7).clamp(18.0, 54.0);
+    final width =
+        box.maxWidth -
+        (ref.read(settingsProvider).assist != Assist.off &&
+                snap.seat >= 0 &&
+                box.maxWidth >= 1000
+            ? 300
+            : 0);
+    final handW = min(width / 19, box.maxHeight / 7).clamp(18.0, 54.0);
     final riverW = (box.biggest.shortestSide / 22).clamp(12.0, 30.0);
     final opp = (riverW * 0.9).clamp(10.0, 24.0);
-    return Column(
+    final assist = ref.watch(settingsProvider.select((s) => s.assist));
+    final tutor = assist != Assist.off && snap.seat >= 0;
+    final side = tutor && box.maxWidth >= 1000;
+    final table = Column(
       children: [
         _topBar(context, v, l, kanji),
         Expanded(
@@ -165,11 +178,29 @@ class _TableScreenState extends ConsumerState<TableScreen> {
             ],
           ),
         ),
+        if (tutor && !side) TutorStrip(snap: snap),
         _actions(snap, l),
         _hand(snap, handW),
       ],
     );
+    if (!side) return table;
+    return Row(
+      children: [
+        Expanded(child: table),
+        Container(
+          width: 300,
+          color: Colors.black26,
+          child: TutorPanel(snap: snap),
+        ),
+      ],
+    );
   }
+
+  /// Guided mode: the move the tutor suggests, to mark on the table.
+  Command? _suggested(GameSnapshot snap) =>
+      ref.read(settingsProvider).assist == Assist.guided
+      ? snap.advice?.best
+      : null;
 
   Widget _topBar(
     BuildContext context,
@@ -224,6 +255,15 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         v.scores.isEmpty ? '' : '${v.scores[s]}',
         style: const TextStyle(color: Colors.amberAccent),
       ),
+      if (_assisted.length == 4 && _assisted[s])
+        Tooltip(
+          message: l.usesAssist,
+          child: const Icon(
+            Icons.school,
+            size: 14,
+            color: Colors.lightBlueAccent,
+          ),
+        ),
       if (v.isRiichi(s))
         Container(
           width: 28,
@@ -422,6 +462,13 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final v = snap.view!;
     final hand = _handOrder(v);
     final drawn = v.turn == v.seat && v.lastDraw != null;
+    final hint = _suggested(snap);
+    // Mark one copy: the drawn tile if it is the one, else the first.
+    final hintAt = hint is Discard
+        ? (hand.last.kind == hint.tile.kind
+              ? hand.length - 1
+              : hand.indexWhere((t) => t.kind == hint.tile.kind))
+        : -1;
     return Padding(
       padding: EdgeInsets.fromLTRB(8, w * 0.35, 8, 4),
       child: FittedBox(
@@ -438,6 +485,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                   t,
                   width: w,
                   raised: _selected == i,
+                  highlight: i == hintAt,
                   dim:
                       snap.legal.any((c) => c is Discard) &&
                       _discardsFor(
@@ -457,13 +505,21 @@ class _TableScreenState extends ConsumerState<TableScreen> {
 
   Widget _actions(GameSnapshot snap, AppLocalizations l) {
     final buttons = <Widget>[];
+    final hint = _suggested(snap);
     void add(String label, Command c, {bool primary = true}) => buttons.add(
       (primary ? FilledButton.new : OutlinedButton.new)(
         style: primary
-            ? null
+            ? (c == hint
+                  ? FilledButton.styleFrom(
+                      side: const BorderSide(color: Colors.orange, width: 3),
+                    )
+                  : null)
             : OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white70),
+                side: BorderSide(
+                  color: c == hint ? Colors.orange : Colors.white70,
+                  width: c == hint ? 3 : 1,
+                ),
               ),
         onPressed: () {
           setState(() => _selected = null);
@@ -492,6 +548,11 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     if (snap.legal.any((c) => c is Discard && c.riichi)) {
       buttons.add(
         FilledButton.tonal(
+          style: hint is Discard && hint.riichi && !_riichiMode
+              ? FilledButton.styleFrom(
+                  side: const BorderSide(color: Colors.orange, width: 3),
+                )
+              : null,
           onPressed: () => setState(() {
             _riichiMode = !_riichiMode;
             _selected = null;

@@ -5,7 +5,7 @@ import 'package:jantaku_engine/jantaku_engine.dart';
 import 'host.dart' show Reach, reachToJson;
 
 /// Every message is one JSON object with a `t` field. Client to host:
-/// `hello`, `act`, `ready`, `chat`. Host to client: `welcome`, `reject`,
+/// `hello`, `act`, `ready`, `chat`, `assist`. Host to client: `welcome`, `reject`,
 /// `lobby`, `event`, `legal`, `timer`, `waiting`, `chat`, `gameOver`,
 /// `resync`, `beat` (heartbeat) and, to successors only, `state`.
 abstract final class Msg {

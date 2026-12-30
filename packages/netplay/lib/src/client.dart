@@ -7,10 +7,18 @@ import 'link.dart';
 import 'protocol.dart';
 
 class LobbySeat {
-  const LobbySeat(this.name, {required this.human, required this.connected});
+  const LobbySeat(
+    this.name, {
+    required this.human,
+    required this.connected,
+    this.assist = false,
+  });
 
   final String name;
   final bool human, connected;
+
+  /// Plays with the tutor's help; shown to everyone at the table.
+  final bool assist;
 }
 
 /// A player's (or spectator's) side of a room: rebuilds its [TableView] from
@@ -101,6 +109,9 @@ class RoomClient {
 
   void ready() => _link.send(Msg.encode({'t': 'ready'}));
 
+  /// Tells the table whether this player uses the tutor. Send after hello.
+  void setAssist(bool on) => _link.send(Msg.encode({'t': 'assist', 'on': on}));
+
   void say(String text) => _link.send(Msg.encode({'t': 'chat', 'text': text}));
 
   Future<void> close() async {
@@ -159,6 +170,7 @@ class RoomClient {
               p['name'] as String,
               human: p['human'] as bool,
               connected: p['connected'] as bool,
+              assist: p['assist'] == true,
             ),
         ];
         spectators = m['spectators'] as int;

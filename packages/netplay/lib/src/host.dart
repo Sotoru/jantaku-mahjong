@@ -88,6 +88,9 @@ class _Seat {
   bool ready = false;
   int reserveMs = 0;
 
+  /// Uses the tutor (announced by the client, shown to all).
+  bool assist = false;
+
   /// Where this player's device would accept the room if the host goes
   /// (native apps only); null if it cannot host.
   Reach? reach;
@@ -281,6 +284,7 @@ class HostRoom {
     s.link = null;
     s.reach = null;
     if (phase == RoomPhase.lobby) s.human = false;
+    if (!s.human) s.assist = false;
     _lobby();
     // A bot takes over until they rejoin with their token.
     if (phase == RoomPhase.playing) _advance();
@@ -303,6 +307,9 @@ class HostRoom {
         _seats[seat].ready = true;
         _broadcast({'t': 'waiting', 'ready': _readyList()});
         _maybeNextHand();
+      case 'assist' when seat >= 0:
+        _seats[seat].assist = m['on'] == true;
+        _lobby();
       case 'chat':
         final text = (m['text'] as String? ?? '').trim();
         if (text.isEmpty || text.length > 200) return;
@@ -326,7 +333,12 @@ class HostRoom {
       't': 'lobby',
       'players': [
         for (final s in _seats)
-          {'name': s.name, 'human': s.human, 'connected': s.connected},
+          {
+            'name': s.name,
+            'human': s.human,
+            'connected': s.connected,
+            'assist': s.human && s.assist,
+          },
       ],
       'spectators': _spectators.length,
       'phase': phase.name,

@@ -21,7 +21,15 @@ class GameSnapshot {
     required this.phase,
     this.end,
     this.migrating = false,
+    this.advice,
+    this.verdicts = const [],
   });
+
+  /// The tutor's advice for the current decision, when assist is on.
+  final Advice? advice;
+
+  /// Judged moves of this hand, newest last.
+  final List<Verdict> verdicts;
 
   /// The host went away and the room is moving to another device.
   final bool migrating;
@@ -56,11 +64,23 @@ class GameController extends Notifier<GameSnapshot?> {
   /// A bot plays this seat too (tests, demo).
   HeuristicBot? _autoplay;
 
+  final _tutor = Tutor();
+  Advice? _advice;
+  List<Command> _advisedFor = const [];
+  final _verdicts = <Verdict>[];
+  Object? _verdictView;
+
   @override
   GameSnapshot? build() {
     ref.onDispose(_teardown);
+    ref.listen(settingsProvider.select((s) => s.assist), (_, a) {
+      _client?.setAssist(a != Assist.off);
+      _emit();
+    });
     return null;
   }
+
+  bool get _assist => ref.read(settingsProvider).assist != Assist.off;
 
   RoomConfig _config({String? code, int? turnSeconds}) {
     final s = ref.read(settingsProvider);
@@ -244,8 +264,11 @@ class GameController extends Notifier<GameSnapshot?> {
     _client!.hello(name: name ?? 'You', code: code, token: token);
   }
 
+  bool _assistSent = false;
+
   void _attach(RoomClient c) {
     _client = c;
+    _assistSent = false;
     _sub = c.changes.listen((_) => _emit());
     _emit();
   }
@@ -254,7 +277,13 @@ class GameController extends Notifier<GameSnapshot?> {
   void start() => room?.start();
 
   /// This player's command; ignored unless legal right now.
-  void act(Command c) => _client?.act(c);
+  void act(Command c) {
+    final a = _advice;
+    if (a != null && _client?.legal.contains(c) == true) {
+      _verdicts.add(_tutor.judge(a, c));
+    }
+    _client?.act(c);
+  }
 
   /// Done with the hand-end screen.
   void next() => _client?.ready();
@@ -276,6 +305,9 @@ class GameController extends Notifier<GameSnapshot?> {
     server = null;
     room = null;
     _autoplay = null;
+    _advice = null;
+    _advisedFor = const [];
+    _verdicts.clear();
   }
 
   void _emit() {
@@ -293,17 +325,36 @@ class GameController extends Notifier<GameSnapshot?> {
       _ => Phase.playing,
     };
     final end = v != null && v.ended ? handEndFromJson(v.log.last) : null;
+    if (c.seat != null && c.seat! >= 0 && !_assistSent) {
+      _assistSent = true;
+      if (_assist) c.setAssist(true);
+    }
+    if (!identical(v, _verdictView)) {
+      _verdictView = v;
+      _verdicts.clear();
+    }
+    if (!_assist || v == null || c.legal.isEmpty || c.seat! < 0) {
+      _advice = null;
+      _advisedFor = const [];
+    } else if (!identical(c.legal, _advisedFor)) {
+      _advisedFor = c.legal;
+      _advice = _tutor.advise(v, c.legal);
+    }
     state = GameSnapshot(
       client: c,
       phase: phase,
       end: end,
       migrating: migrating,
+      advice: _advice,
+      verdicts: List.unmodifiable(_verdicts),
     );
     _scheduleSave();
     final bot = _autoplay;
     if (bot != null && v != null && c.legal.isNotEmpty) {
       final cmd = bot.decide(v, c.legal);
-      scheduleMicrotask(() => c.act(cmd));
+      scheduleMicrotask(() {
+        if (identical(_client, c)) act(cmd);
+      });
     }
     _autoDiscardInRiichi(c);
   }

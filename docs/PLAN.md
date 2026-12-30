@@ -53,7 +53,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji ✅ |
 | 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione ✅ |
 | 6 | Host migration ✅ |
-| 7 | Tutor e partita guidata |
+| 7 | Tutor e partita guidata ✅ |
 | 8 | Contenuti: Accademia, Campagna, Puzzle, glossario |
 | 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN |
 | 10 | Audio e rifinitura → v1.0 |
@@ -198,3 +198,20 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - un client web dopo il subentro gioca con il nuovo host, ma se ricarica la pagina torna all'indirizzo del vecchio: deve aprire il QR o l'indirizzo del nuovo host;
   - se la porta 47210 è occupata sul successore, il server ne usa un'altra ma l'annuncio dice ancora 47210: gli altri lo trovano solo via mDNS;
   - i comandi decisi ma non ancora arrivati al successore (al massimo 250 ms) vanno persi e quella mossa si rigioca.
+
+## Fase 7: note di implementazione
+- **Tutor** (`packages/ai/lib/src/tutor.dart`, Dart puro): legge solo il `TableView` del giocatore, quindi è leale anche in LAN.
+  - `advise(view, legal)` restituisce la mossa consigliata, i motivi (`Hint`: efficienza, tessera isolata, tenpai, furiten, mano senza yaku, riichi o dama, attacco o difesa, genbutsu, suji, chiamata di yakuhai o per velocità, perché passare, kan) e, nel proprio turno, la tabella degli scarti con shanten, tessere utili e rischio di ron.
+  - Consiglia come il bot **avanzato**: è deterministico e le sue regole si possono spiegare a parole. I mondi campionati dell'esperto no.
+  - `judge(advice, mossa)` valuta la mossa fatta: ottima, buona, imprecisione o errore. Conta lo shanten, poi le tessere utili (85% e 60% del meglio), poi in difesa il rischio. Chiamate e passaggi diversi dal consiglio sono al massimo imprecisioni.
+  - Il motore resta separato: i testi stanno nell'app (`app/lib/ui/tutor.dart`, it/en).
+- **Modalità degli aiuti** (impostazione, più il pulsante "Partita guidata" del menu):
+  - *Allenatore*: stato della mano, giudizio su ogni mossa, consiglio a richiesta;
+  - *Guidata*: consiglio sempre visibile, tessera o pulsante consigliato bordati di arancio.
+- **Dove compare**: sugli schermi larghi almeno 1000 px in un pannello a destra; su telefono in una riga sopra la barra delle azioni, che con un tocco apre il pannello completo. A fine mano c'è il riepilogo delle valutazioni con gli errori.
+- **LAN**: il client manda `assist` all'host, che lo mette nel `lobby`. Chi gioca con gli aiuti ha un'icona sul proprio badge, visibile a tutti. Gli aiuti si calcolano sul dispositivo del giocatore.
+- **Test**: casi del tutor su mani costruite, il tutor che coincide con il bot avanzato per ogni mossa di una partita intera, una mano guidata sul tavolo vero a 1280×800 e 800×380, l'annuncio degli aiuti in LAN.
+- **Limiti noti**:
+  - il rischio mostrato è la stima a tabella dei bot (suji, kabe, genbutsu), non una probabilità misurata;
+  - il giudizio confronta solo con la scelta del bot avanzato: una mossa da esperto diversa può risultare "imprecisione";
+  - niente analisi a posteriori della partita intera: arriva con i replay in fase 9.

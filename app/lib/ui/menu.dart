@@ -60,6 +60,20 @@ class MenuScreen extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                icon: const Icon(Icons.school),
+                label: Text(l.guidedGame),
+                onPressed: () {
+                  set((x) => x.copyWith(assist: Assist.guided));
+                  ref.read(gameProvider.notifier).startSolo();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TableScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.wifi_tethering),
                 label: Text(l.hostGame),
@@ -83,6 +97,17 @@ class MenuScreen extends ConsumerWidget {
                 BotLevel.values,
                 (b) => levelName(l, b),
                 (v) => set((x) => x.copyWith(level: v)),
+              ),
+              _choice<Assist>(
+                l.assist,
+                s.assist,
+                Assist.values,
+                (a) => switch (a) {
+                  Assist.off => l.assistOff,
+                  Assist.coach => l.assistCoach,
+                  Assist.guided => l.assistGuided,
+                },
+                (v) => set((x) => x.copyWith(assist: v)),
               ),
               _choice<GameLength>(
                 l.gameLength,

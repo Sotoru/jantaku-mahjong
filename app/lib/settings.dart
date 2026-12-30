@@ -4,6 +4,10 @@ import 'package:jantaku_engine/jantaku_engine.dart';
 
 enum Lang { system, it, en }
 
+/// Tutor help: none; coach (hand status, verdict on each move, advice on
+/// request); guided (advice always shown, the suggested tile marked).
+enum Assist { off, coach, guided }
+
 enum BotSpeed {
   fast(Duration(milliseconds: 150)),
   normal(Duration(milliseconds: 500)),
@@ -22,6 +26,7 @@ class Settings {
     this.length = GameLength.tonpuusen,
     this.speed = BotSpeed.normal,
     this.reduceMotion = false,
+    this.assist = Assist.off,
   });
 
   final Lang lang;
@@ -30,6 +35,7 @@ class Settings {
   final GameLength length;
   final BotSpeed speed;
   final bool reduceMotion;
+  final Assist assist;
 
   Settings copyWith({
     Lang? lang,
@@ -38,6 +44,7 @@ class Settings {
     GameLength? length,
     BotSpeed? speed,
     bool? reduceMotion,
+    Assist? assist,
   }) => Settings(
     lang: lang ?? this.lang,
     kanji: kanji ?? this.kanji,
@@ -45,6 +52,7 @@ class Settings {
     length: length ?? this.length,
     speed: speed ?? this.speed,
     reduceMotion: reduceMotion ?? this.reduceMotion,
+    assist: assist ?? this.assist,
   );
 }
 

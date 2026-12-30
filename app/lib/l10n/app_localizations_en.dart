@@ -317,4 +317,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migrating => 'Host gone: moving the room to another device…';
+
+  @override
+  String get assist => 'Tutor help';
+
+  @override
+  String get assistOff => 'No help';
+
+  @override
+  String get assistCoach => 'Coach';
+
+  @override
+  String get assistGuided => 'Guided';
+
+  @override
+  String get guidedGame => 'Guided game';
+
+  @override
+  String get tutor => 'Tutor';
+
+  @override
+  String get showAdvice => 'Show advice';
+
+  @override
+  String get usesAssist => 'Plays with help';
+
+  @override
+  String shantenN(int n) {
+    return '$n steps from tenpai';
+  }
+
+  @override
+  String tenpaiOn(String tiles) {
+    return 'Tenpai, waiting on $tiles';
+  }
+
+  @override
+  String suggest(String move) {
+    return 'Suggested: $move';
+  }
+
+  @override
+  String get colDiscard => 'Discard';
+
+  @override
+  String get colShanten => 'Shanten';
+
+  @override
+  String get colUseful => 'Useful';
+
+  @override
+  String get colRisk => 'Risk';
+
+  @override
+  String get gradeBest => 'Best move';
+
+  @override
+  String get gradeGood => 'Good move';
+
+  @override
+  String gradeInaccuracy(String move) {
+    return 'Inaccuracy: the tutor preferred $move';
+  }
+
+  @override
+  String gradeMistake(String move) {
+    return 'Mistake: the tutor preferred $move';
+  }
+
+  @override
+  String tutorSummary(int best, int good, int inaccuracy, int mistake) {
+    return 'Tutor: $best best, $good good, $inaccuracy inaccuracies, $mistake mistakes';
+  }
+
+  @override
+  String moveRiichi(String tile) {
+    return 'riichi on $tile';
+  }
+
+  @override
+  String get movePass => 'pass';
+
+  @override
+  String get hintWin => 'You can win: declare it.';
+
+  @override
+  String get hintTenpai => 'This discard gets you to tenpai.';
+
+  @override
+  String hintEfficiency(int n) {
+    return 'This discard keeps the most useful tiles: $n unseen tiles improve the hand.';
+  }
+
+  @override
+  String hintIsolated(String tile) {
+    return '$tile is isolated: nothing next to it to build a run or a set.';
+  }
+
+  @override
+  String get hintFuriten =>
+      'Careful: you wait on a tile you already discarded. That is furiten, so you cannot ron.';
+
+  @override
+  String get hintNoYaku =>
+      'The hand has no yaku: without riichi it can only win with a tsumo yaku.';
+
+  @override
+  String get hintRiichi =>
+      'Declare riichi: the wait is good and riichi adds value.';
+
+  @override
+  String get hintDama =>
+      'Stay dama (no riichi): the hand is worth enough already, the wait is poor or the wall is nearly gone.';
+
+  @override
+  String get hintFold =>
+      'Someone is likely tenpai and your hand is slow or cheap: defend.';
+
+  @override
+  String get hintPush => 'There is a threat, but your hand is worth pushing.';
+
+  @override
+  String hintGenbutsu(String tile) {
+    return '$tile is genbutsu: the riichi player discarded it, so it cannot deal in.';
+  }
+
+  @override
+  String hintSuji(String tile) {
+    return '$tile is suji against the riichi: safer than an ordinary tile.';
+  }
+
+  @override
+  String get hintCallYakuhai =>
+      'Call pon: a triplet of this honor gives you a yaku (yakuhai).';
+
+  @override
+  String get hintCallSpeed =>
+      'Call: the hand keeps a yaku and gets closer to tenpai.';
+
+  @override
+  String get hintPassNoYaku =>
+      'Pass: opening the hand would leave it without a yaku.';
+
+  @override
+  String get hintPassSlow =>
+      'Pass: the call does not speed the hand up enough.';
+
+  @override
+  String get hintPassDefend =>
+      'Pass: a riichi is out and the hand is too slow to open.';
+
+  @override
+  String get hintKan =>
+      'Declare kan: the hand stays as fast and a new dora is revealed.';
 }

@@ -183,5 +183,131 @@
   "chat": "Message",
   "you2": "you",
   "resumeGame": "Resume game",
-  "migrating": "Host gone: moving the room to another device…"
+  "migrating": "Host gone: moving the room to another device…",
+  "assist": "Tutor help",
+  "assistOff": "No help",
+  "assistCoach": "Coach",
+  "assistGuided": "Guided",
+  "guidedGame": "Guided game",
+  "tutor": "Tutor",
+  "showAdvice": "Show advice",
+  "usesAssist": "Plays with help",
+  "shantenN": "{n} steps from tenpai",
+  "@shantenN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tenpaiOn": "Tenpai, waiting on {tiles}",
+  "@tenpaiOn": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "suggest": "Suggested: {move}",
+  "@suggest": {
+    "placeholders": {
+      "move": {
+        "type": "String"
+      }
+    }
+  },
+  "colDiscard": "Discard",
+  "colShanten": "Shanten",
+  "colUseful": "Useful",
+  "colRisk": "Risk",
+  "gradeBest": "Best move",
+  "gradeGood": "Good move",
+  "gradeInaccuracy": "Inaccuracy: the tutor preferred {move}",
+  "@gradeInaccuracy": {
+    "placeholders": {
+      "move": {
+        "type": "String"
+      }
+    }
+  },
+  "gradeMistake": "Mistake: the tutor preferred {move}",
+  "@gradeMistake": {
+    "placeholders": {
+      "move": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorSummary": "Tutor: {best} best, {good} good, {inaccuracy} inaccuracies, {mistake} mistakes",
+  "@tutorSummary": {
+    "placeholders": {
+      "best": {
+        "type": "int"
+      },
+      "good": {
+        "type": "int"
+      },
+      "inaccuracy": {
+        "type": "int"
+      },
+      "mistake": {
+        "type": "int"
+      }
+    }
+  },
+  "moveRiichi": "riichi on {tile}",
+  "@moveRiichi": {
+    "placeholders": {
+      "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "movePass": "pass",
+  "hintWin": "You can win: declare it.",
+  "hintTenpai": "This discard gets you to tenpai.",
+  "hintEfficiency": "This discard keeps the most useful tiles: {n} unseen tiles improve the hand.",
+  "@hintEfficiency": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hintIsolated": "{tile} is isolated: nothing next to it to build a run or a set.",
+  "@hintIsolated": {
+    "placeholders": {
+      "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "hintFuriten": "Careful: you wait on a tile you already discarded. That is furiten, so you cannot ron.",
+  "hintNoYaku": "The hand has no yaku: without riichi it can only win with a tsumo yaku.",
+  "hintRiichi": "Declare riichi: the wait is good and riichi adds value.",
+  "hintDama": "Stay dama (no riichi): the hand is worth enough already, the wait is poor or the wall is nearly gone.",
+  "hintFold": "Someone is likely tenpai and your hand is slow or cheap: defend.",
+  "hintPush": "There is a threat, but your hand is worth pushing.",
+  "hintGenbutsu": "{tile} is genbutsu: the riichi player discarded it, so it cannot deal in.",
+  "@hintGenbutsu": {
+    "placeholders": {
+      "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "hintSuji": "{tile} is suji against the riichi: safer than an ordinary tile.",
+  "@hintSuji": {
+    "placeholders": {
+      "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "hintCallYakuhai": "Call pon: a triplet of this honor gives you a yaku (yakuhai).",
+  "hintCallSpeed": "Call: the hand keeps a yaku and gets closer to tenpai.",
+  "hintPassNoYaku": "Pass: opening the hand would leave it without a yaku.",
+  "hintPassSlow": "Pass: the call does not speed the hand up enough.",
+  "hintPassDefend": "Pass: a riichi is out and the hand is too slow to open.",
+  "hintKan": "Declare kan: the hand stays as fast and a new dora is revealed."
 }

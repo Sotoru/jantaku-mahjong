@@ -65,6 +65,45 @@ void main() {
     });
   }
 
+  for (final size in [const Size(1280, 800), const Size(800, 380)]) {
+    testWidgets('a guided hand shows advice and judges moves at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      c
+          .read(settingsProvider.notifier)
+          .update(
+            (s) => s.copyWith(
+              lang: Lang.en,
+              speed: BotSpeed.fast,
+              assist: Assist.guided,
+            ),
+          );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: c, child: const JantakuApp()),
+      );
+      c.read(gameProvider.notifier).startSolo(seed: 5, autoplay: true);
+      await tester.pump();
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.push(MaterialPageRoute<void>(builder: (_) => const TableScreen()));
+      await tester.pumpAndSettle();
+      // The autoplay bot acts at once, so the advice is gone by the next
+      // frame; every judged move had one.
+      for (var i = 0; i < 2000 && isNotDone(c); i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.pump();
+      expect(c.read(gameProvider)!.verdicts, isNotEmpty);
+      expect(find.textContaining('Tutor:'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      c.read(gameProvider.notifier).quit();
+    });
+  }
+
   testWidgets('an unfinished solo game resumes where it was', (tester) async {
     final c = ProviderContainer();
     addTearDown(c.dispose);

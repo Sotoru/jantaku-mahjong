@@ -79,7 +79,20 @@ class HeuristicBot implements Bot {
 
   // --- own turn ------------------------------------------------------------
 
-  Command _turn(TableView v, List<Command> legal) {
+  /// Own-turn discards as this level rates them, best first, and whether it
+  /// chose to fold. No beginner randomness and no rollouts: the tutor uses
+  /// it to explain the plain heuristic.
+  ({List<Option> options, bool folded}) rank(TableView v, List<Command> legal) {
+    final (options, danger, _, _) = _options(v, legal);
+    final folded = _ev && _pushOrFold(v, options, danger);
+    options.sort((a, b) => b.score.compareTo(a.score));
+    return (options: options, folded: folded);
+  }
+
+  (List<Option>, Danger, List<Tile>, List<int>) _options(
+    TableView v,
+    List<Command> legal,
+  ) {
     final unseen = unseenTiles(v);
     final unseenK = kindCounts(unseen);
     if (p.placement && v.scores.length == 4) {
@@ -90,10 +103,15 @@ class HeuristicBot implements Bot {
     final danger = level == BotLevel.expert && p.waitSamples > 0
         ? Danger(v, unseenK, rng: _rng, samples: p.waitSamples)
         : Danger(v, unseenK);
-    final discards = _distinctDiscards(legal);
     final options = [
-      for (final d in discards) _evaluate(v, d, unseen, unseenK, danger),
+      for (final d in _distinctDiscards(legal))
+        _evaluate(v, d, unseen, unseenK, danger),
     ];
+    return (options, danger, unseen, unseenK);
+  }
+
+  Command _turn(TableView v, List<Command> legal) {
+    final (options, danger, unseen, unseenK) = _options(v, legal);
 
     final kan = _kan(v, legal, options, danger);
     if (kan != null) return kan;
@@ -217,7 +235,7 @@ class HeuristicBot implements Bot {
     } else if (o.shanten < 6) {
       final perStep = hitChance(o.ukeire, pool, turns / o.shanten);
       winP = pow(perStep, o.shanten) * 0.45;
-      final yaku = closed || _openYakuPath(v, o.hand13);
+      final yaku = closed || openYakuPath(v, o.hand13);
       final base = 1300 + 1200 * doraCount(o.hand13, dora);
       value = yaku ? base * (v.seat == v.dealer ? 1.5 : 1) : 0;
     }
@@ -519,7 +537,7 @@ class HeuristicBot implements Bot {
               !(riichiOut && s >= 1) &&
               (yakuhaiPon ||
                   s <= p.callShanten &&
-                      _openYakuPath(v, rest, extra: [...used, called]) &&
+                      openYakuPath(v, rest, extra: [...used, called]) &&
                       (v.melds[v.seat].any((m) => m.isOpen) ||
                           doraCount([...v.hand, called], doraKinds(v)) >=
                               p.callDora)),
@@ -530,32 +548,6 @@ class HeuristicBot implements Bot {
       }
     }
     return best ?? pass;
-  }
-
-  /// Whether an open hand made of [tiles] (+ [extra] about to be melded) and
-  /// the seat's melds can still have a yaku: tanyao, yakuhai, honitsu/chinitsu
-  /// or toitoi.
-  bool _openYakuPath(
-    TableView v,
-    List<Tile> tiles, {
-    List<Tile> extra = const [],
-  }) {
-    final melds = v.melds[v.seat];
-    final all = [...tiles, ...extra, for (final m in melds) ...m.tiles];
-    final kinds = all.map((t) => t.kind).toList();
-    if (kinds.every((k) => !isTerminalOrHonor(k))) return true;
-    final c = kindCounts(all);
-    for (var k = 27; k < 34; k++) {
-      if (isYakuhai(v, v.seat, k) && c[k] >= 2) return true;
-    }
-    final suits = {
-      for (final k in kinds)
-        if (k < 27) k ~/ 9,
-    };
-    if (suits.length <= 1) return true;
-    final pairsOrBetter = c.where((n) => n >= 2).length;
-    final noRuns = melds.every((m) => m.type != MeldType.chi);
-    return noRuns && pairsOrBetter >= 4;
   }
 }
 

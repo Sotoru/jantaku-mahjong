@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jantaku_ai/jantaku_ai.dart';
 import 'package:jantaku_engine/jantaku_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'labels.dart';
 import 'tile.dart';
+import 'tutor.dart';
 
 /// Hand result over the table: every yaku, dora, fu item and payment, then
 /// the final ranking when the game is over.
@@ -165,6 +167,28 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
       default:
     }
     out.add(_deltas(l));
+    final vs = snap.verdicts;
+    if (vs.isNotEmpty) {
+      int n(Grade g) => vs.where((v) => v.grade == g).length;
+      out.add(
+        Text(
+          l.tutorSummary(
+            n(Grade.best),
+            n(Grade.good),
+            n(Grade.inaccuracy),
+            n(Grade.mistake),
+          ),
+        ),
+      );
+      for (final v in vs.where((v) => v.grade == Grade.mistake)) {
+        out.add(
+          Text(
+            '• ${moveName(l, v.played)}: ${verdictText(l, v)}',
+            style: TextStyle(color: Colors.red.shade700),
+          ),
+        );
+      }
+    }
     return out;
   }
 

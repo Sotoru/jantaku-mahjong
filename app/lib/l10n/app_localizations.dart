@@ -661,6 +661,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Host gone: moving the room to another device…'**
   String get migrating;
+
+  /// No description provided for @assist.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor help'**
+  String get assist;
+
+  /// No description provided for @assistOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No help'**
+  String get assistOff;
+
+  /// No description provided for @assistCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get assistCoach;
+
+  /// No description provided for @assistGuided.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided'**
+  String get assistGuided;
+
+  /// No description provided for @guidedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided game'**
+  String get guidedGame;
+
+  /// No description provided for @tutor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor'**
+  String get tutor;
+
+  /// No description provided for @showAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Show advice'**
+  String get showAdvice;
+
+  /// No description provided for @usesAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays with help'**
+  String get usesAssist;
+
+  /// No description provided for @shantenN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} steps from tenpai'**
+  String shantenN(int n);
+
+  /// No description provided for @tenpaiOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenpai, waiting on {tiles}'**
+  String tenpaiOn(String tiles);
+
+  /// No description provided for @suggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {move}'**
+  String suggest(String move);
+
+  /// No description provided for @colDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get colDiscard;
+
+  /// No description provided for @colShanten.
+  ///
+  /// In en, this message translates to:
+  /// **'Shanten'**
+  String get colShanten;
+
+  /// No description provided for @colUseful.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful'**
+  String get colUseful;
+
+  /// No description provided for @colRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk'**
+  String get colRisk;
+
+  /// No description provided for @gradeBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best move'**
+  String get gradeBest;
+
+  /// No description provided for @gradeGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good move'**
+  String get gradeGood;
+
+  /// No description provided for @gradeInaccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccuracy: the tutor preferred {move}'**
+  String gradeInaccuracy(String move);
+
+  /// No description provided for @gradeMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake: the tutor preferred {move}'**
+  String gradeMistake(String move);
+
+  /// No description provided for @tutorSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor: {best} best, {good} good, {inaccuracy} inaccuracies, {mistake} mistakes'**
+  String tutorSummary(int best, int good, int inaccuracy, int mistake);
+
+  /// No description provided for @moveRiichi.
+  ///
+  /// In en, this message translates to:
+  /// **'riichi on {tile}'**
+  String moveRiichi(String tile);
+
+  /// No description provided for @movePass.
+  ///
+  /// In en, this message translates to:
+  /// **'pass'**
+  String get movePass;
+
+  /// No description provided for @hintWin.
+  ///
+  /// In en, this message translates to:
+  /// **'You can win: declare it.'**
+  String get hintWin;
+
+  /// No description provided for @hintTenpai.
+  ///
+  /// In en, this message translates to:
+  /// **'This discard gets you to tenpai.'**
+  String get hintTenpai;
+
+  /// No description provided for @hintEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'This discard keeps the most useful tiles: {n} unseen tiles improve the hand.'**
+  String hintEfficiency(int n);
+
+  /// No description provided for @hintIsolated.
+  ///
+  /// In en, this message translates to:
+  /// **'{tile} is isolated: nothing next to it to build a run or a set.'**
+  String hintIsolated(String tile);
+
+  /// No description provided for @hintFuriten.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful: you wait on a tile you already discarded. That is furiten, so you cannot ron.'**
+  String get hintFuriten;
+
+  /// No description provided for @hintNoYaku.
+  ///
+  /// In en, this message translates to:
+  /// **'The hand has no yaku: without riichi it can only win with a tsumo yaku.'**
+  String get hintNoYaku;
+
+  /// No description provided for @hintRiichi.
+  ///
+  /// In en, this message translates to:
+  /// **'Declare riichi: the wait is good and riichi adds value.'**
+  String get hintRiichi;
+
+  /// No description provided for @hintDama.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay dama (no riichi): the hand is worth enough already, the wait is poor or the wall is nearly gone.'**
+  String get hintDama;
+
+  /// No description provided for @hintFold.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is likely tenpai and your hand is slow or cheap: defend.'**
+  String get hintFold;
+
+  /// No description provided for @hintPush.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a threat, but your hand is worth pushing.'**
+  String get hintPush;
+
+  /// No description provided for @hintGenbutsu.
+  ///
+  /// In en, this message translates to:
+  /// **'{tile} is genbutsu: the riichi player discarded it, so it cannot deal in.'**
+  String hintGenbutsu(String tile);
+
+  /// No description provided for @hintSuji.
+  ///
+  /// In en, this message translates to:
+  /// **'{tile} is suji against the riichi: safer than an ordinary tile.'**
+  String hintSuji(String tile);
+
+  /// No description provided for @hintCallYakuhai.
+  ///
+  /// In en, this message translates to:
+  /// **'Call pon: a triplet of this honor gives you a yaku (yakuhai).'**
+  String get hintCallYakuhai;
+
+  /// No description provided for @hintCallSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Call: the hand keeps a yaku and gets closer to tenpai.'**
+  String get hintCallSpeed;
+
+  /// No description provided for @hintPassNoYaku.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass: opening the hand would leave it without a yaku.'**
+  String get hintPassNoYaku;
+
+  /// No description provided for @hintPassSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass: the call does not speed the hand up enough.'**
+  String get hintPassSlow;
+
+  /// No description provided for @hintPassDefend.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass: a riichi is out and the hand is too slow to open.'**
+  String get hintPassDefend;
+
+  /// No description provided for @hintKan.
+  ///
+  /// In en, this message translates to:
+  /// **'Declare kan: the hand stays as fast and a new dora is revealed.'**
+  String get hintKan;
 }
 
 class _AppLocalizationsDelegate
