@@ -88,19 +88,45 @@ class _Seat {
   bool ready = false;
   int reserveMs = 0;
 
+  /// Where this player's device would accept the room if the host goes
+  /// (native apps only); null if it cannot host.
+  Reach? reach;
+
   bool get connected => link != null;
 }
 
 enum RoomPhase { lobby, playing, handEnd, over }
 
+/// LAN addresses and port a device can be reached at.
+typedef Reach = ({List<String> addresses, int port});
+
+Reach? reachFromJson(Object? j) => j is Map<String, Object?>
+    ? (
+        addresses: (j['addresses'] as List).cast<String>(),
+        port: j['port'] as int,
+      )
+    : null;
+
+Map<String, Object?> reachToJson(Reach r) => {
+  'addresses': r.addresses,
+  'port': r.port,
+};
+
 /// The authoritative room: owns the engine, seats humans and bots, sends
 /// each link only what its seat may see, and keeps the full command log so
 /// a game can be saved and resumed. Pure Dart; transports supply [Link]s.
 class HostRoom {
-  HostRoom(this.config, {int? seed, this.runBot = _inline, Random? random})
-    : seed = seed ?? Random().nextInt(1 << 31),
-      _random = random ?? Random() {
+  HostRoom(
+    this.config, {
+    int? seed,
+    this.runBot = _inline,
+    Random? random,
+    Duration heartbeat = const Duration(seconds: 2),
+  }) : seed = seed ?? Random().nextInt(1 << 31),
+       _random = random ?? Random() {
     _seats = [for (var s = 0; s < 4; s++) _Seat(_newToken())];
+    // Lets clients tell a silent host (Wi-Fi gone) from a quiet table.
+    _beat = Timer.periodic(heartbeat, (_) => _broadcast({'t': 'beat'}));
   }
 
   final RoomConfig config;
@@ -124,7 +150,16 @@ class HostRoom {
   var _sent = 0;
   var _fed = 0;
   DateTime _holdUntil = DateTime.fromMillisecondsSinceEpoch(0);
-  Timer? _flushTimer, _botTimer, _turnTimer;
+  Timer? _flushTimer, _botTimer, _turnTimer, _stateTimer;
+  late final Timer _beat;
+
+  /// Seats that take over, in order, if this host goes. Both hold a copy of
+  /// the room, so the chain survives the first of them dropping too.
+  var _successors = const <int>[];
+
+  /// Until then, dropped humans keep their seat from bots (after a migration
+  /// they are reconnecting to the new host).
+  DateTime _graceUntil = DateTime.fromMillisecondsSinceEpoch(0);
   int? _timedSeat;
   DateTime? _turnStarted;
   var _generation = 0;
@@ -213,6 +248,7 @@ class HostRoom {
     s
       ..link = link
       ..human = true
+      ..reach = reachFromJson(m['reach'])
       ..name = (m['name'] as String? ?? '').trim();
     if (s.name.isEmpty) s.name = 'Player ${seat + 1}';
     if (s.name.length > 24) s.name = s.name.substring(0, 24);
@@ -233,6 +269,8 @@ class HostRoom {
   );
 
   void _dropped(Link link) {
+    // Closing the room drops every link; nobody is left to tell.
+    if (_closed) return;
     if (_spectators.remove(link)) {
       _lobby();
       return;
@@ -241,6 +279,7 @@ class HostRoom {
     if (i < 0) return;
     final s = _seats[i];
     s.link = null;
+    s.reach = null;
     if (phase == RoomPhase.lobby) s.human = false;
     _lobby();
     // A bot takes over until they rejoin with their token.
@@ -279,6 +318,10 @@ class HostRoom {
   // --- lobby ---------------------------------------------------------------
 
   void _lobby() {
+    final next = _pickSuccessors();
+    final changed = next.join(',') != _successors.join(',');
+    _successors = next;
+    _sendState(now: changed);
     _broadcast({
       't': 'lobby',
       'players': [
@@ -287,8 +330,42 @@ class HostRoom {
       ],
       'spectators': _spectators.length,
       'phase': phase.name,
+      'successors': [
+        for (final i in next) {'seat': i, ...reachToJson(_seats[i].reach!)},
+      ],
     });
     if (!_changes.isClosed) _changes.add(null);
+  }
+
+  // --- host migration ------------------------------------------------------
+
+  /// The first two connected players whose devices can host.
+  List<int> _pickSuccessors() => [
+    for (final (i, s) in _seats.indexed)
+      if (s.connected && s.reach != null) i,
+  ].take(2).toList();
+
+  /// Keeps the successor's copy of the room current. It is the only device
+  /// besides the host that holds the secrets (wall, other hands).
+  // ponytail: full snapshot, throttled; send command deltas if it ever
+  // shows up on a slow network.
+  void _sendState({bool now = false}) {
+    if (_successors.isEmpty || phase == RoomPhase.lobby || _closed) return;
+    void send() {
+      _stateTimer = null;
+      if (_closed) return;
+      final m = Msg.encode({'t': 'state', 'room': save()});
+      for (final s in _successors) {
+        _seats[s].link?.send(m);
+      }
+    }
+
+    if (now) {
+      _stateTimer?.cancel();
+      send();
+    } else {
+      _stateTimer ??= Timer(const Duration(milliseconds: 250), send);
+    }
   }
 
   /// Fills empty seats with bots and deals the first hand.
@@ -314,7 +391,11 @@ class HostRoom {
 
   // --- game loop -----------------------------------------------------------
 
-  bool _botPlays(int seat) => !_seats[seat].connected;
+  bool _botPlays(int seat) {
+    final s = _seats[seat];
+    if (s.connected) return false;
+    return !s.human || DateTime.now().isAfter(_graceUntil);
+  }
 
   void _nextHand() {
     _generation++;
@@ -339,6 +420,7 @@ class HostRoom {
     k.apply(c);
     _history.last.add(c.toJson());
     _feed();
+    _sendState();
     if (c is Discard &&
         k.events.length > before &&
         k.events[before] is Discarded) {
@@ -584,12 +666,14 @@ class HostRoom {
     Map<String, Object?> j, {
     BotRunner runBot = _inline,
     Random? random,
+    Duration heartbeat = const Duration(seconds: 2),
   }) {
     final r = HostRoom(
       RoomConfig.fromJson(j['config'] as Map<String, Object?>),
       seed: j['seed'] as int,
       runBot: runBot,
       random: random,
+      heartbeat: heartbeat,
     );
     final seats = (j['seats'] as List).cast<Map<String, Object?>>();
     r._seats
@@ -635,14 +719,24 @@ class HostRoom {
     return r;
   }
 
-  /// Resumes play after [restore] (bots move for absent humans).
-  void resume() {
+  /// Resumes play after [restore]. Absent humans get [grace] to reconnect
+  /// before bots play for them.
+  void resume({Duration grace = Duration.zero}) {
+    _graceUntil = DateTime.now().add(grace);
+    if (grace > Duration.zero) {
+      Timer(grace, () {
+        _advance();
+        if (phase == RoomPhase.handEnd) _maybeNextHand();
+      });
+    }
     if (phase == RoomPhase.playing) _advance();
   }
 
   Future<void> close() async {
     _closed = true;
     _generation++;
+    _beat.cancel();
+    _stateTimer?.cancel();
     _flushTimer?.cancel();
     _botTimer?.cancel();
     _turnTimer?.cancel();

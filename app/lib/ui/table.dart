@@ -47,7 +47,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       return Scaffold(
         backgroundColor: const Color(0xFF14532D),
         body: Center(
-          child: snap?.client.disconnected ?? false
+          child: (snap?.client.disconnected ?? false) && !snap!.migrating
               ? Text(
                   l.disconnected,
                   style: const TextStyle(color: Colors.white),
@@ -88,12 +88,26 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                     right: 0,
                     child: Center(child: _TurnClock(t.baseEnd, t.end)),
                   ),
-                if (snap.client.disconnected)
+                if (snap.client.disconnected || snap.migrating)
                   Positioned(
                     top: 40,
                     left: 0,
                     right: 0,
-                    child: Center(child: Chip(label: Text(l.disconnected))),
+                    child: Center(
+                      child: Chip(
+                        avatar: snap.migrating
+                            ? const SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : null,
+                        label: Text(
+                          snap.migrating ? l.migrating : l.disconnected,
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),

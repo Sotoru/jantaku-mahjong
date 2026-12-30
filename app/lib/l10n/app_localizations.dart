@@ -655,6 +655,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume game'**
   String get resumeGame;
+
+  /// No description provided for @migrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Host gone: moving the room to another device…'**
+  String get migrating;
 }
 
 class _AppLocalizationsDelegate

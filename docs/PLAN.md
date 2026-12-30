@@ -52,7 +52,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 3 | IA: bot livelli 1–4, partite bot contro bot in CI ✅ |
 | 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji ✅ |
 | 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione ✅ |
-| 6 | Host migration |
+| 6 | Host migration ✅ |
 | 7 | Tutor e partita guidata |
 | 8 | Contenuti: Accademia, Campagna, Puzzle, glossario |
 | 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN |
@@ -172,3 +172,29 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - mDNS e host nativo non sono ancora provati su dispositivi reali (Android e Mac fisici);
   - la chat c'è nel protocollo ma non ha interfaccia (giocando nella stessa stanza non serve);
   - il salvataggio sta in `shared_preferences` finché non arriva SQLite in fase 9.
+
+## Fase 6: note di implementazione
+- **Chi può subentrare**:
+  - ogni app nativa, nel `hello`, dice dove sarebbe raggiungibile come host (`reach`: indirizzi LAN e porta 47210);
+  - l'host sceglie come **successori** i primi due giocatori connessi che possono ospitare, nell'ordine dei posti;
+  - la lista va a tutti nel messaggio `lobby` e si aggiorna quando qualcuno entra o cade.
+- **Segreti**: solo i successori ricevono `state`, cioè la stanza intera (`HostRoom.save()`: config, seed, posti con i token, comandi).
+  - Viene mandata al cambio dei successori e poi al massimo ogni 250 ms dopo ogni comando.
+  - Gli altri client continuano a vedere solo il proprio posto.
+- **Heartbeat**: l'host manda `beat` ogni 2 s.
+  - Un client che non sente l'host per 7 s lo considera caduto, anche se il socket non si è chiuso (Wi-Fi sparito).
+  - Chiudere l'app chiude il socket, quindi in quel caso si accorge subito.
+- **Subentro a catena** (`failover()` in `packages/netplay`): chi perde l'host scorre i successori in ordine.
+  - Se il primo successore è questo dispositivo, riapre la stanza dalla sua copia (`HostRoom.restore` più il server WebSocket e mDNS) e ci rientra.
+  - Altrimenti prova a connettersi a ogni suo indirizzo per 6 s, poi passa al successore seguente. Così, se è caduto anche il primo, il secondo si accorge che nessuno risponde e subentra lui.
+  - Si rientra con lo stesso token, quindi al proprio posto.
+- **Grazia**: il nuovo host lascia 12 s agli umani assenti per riconnettersi prima di far giocare i bot al loro posto. Il posto del vecchio host passa a un bot.
+- **UI**: durante il subentro il tavolo mostra "Host caduto: la stanza passa a un altro dispositivo…". Chi diventa host mostra il tavolo come prima; ora è lui a servire il client web.
+- **Test**:
+  - in `room_test.dart`, su una LAN finta con link in memoria: il primo successore subentra a metà mano e la partita arriva in fondo con gli stessi punteggi per tutti; il secondo subentra se è caduto anche il primo; `state` arriva solo ai successori;
+  - `app/test/migration_test.dart`: due `GameController` veri su WebSocket reali; l'host esce a metà mano, l'ospite riapre la stanza sulla porta 47210 e il gioco continua.
+- **Limiti noti**:
+  - un **browser non può subentrare**: se al tavolo restano solo client web, la partita finisce con l'host;
+  - un client web dopo il subentro gioca con il nuovo host, ma se ricarica la pagina torna all'indirizzo del vecchio: deve aprire il QR o l'indirizzo del nuovo host;
+  - se la porta 47210 è occupata sul successore, il server ne usa un'altra ma l'annuncio dice ancora 47210: gli altri lo trovano solo via mDNS;
+  - i comandi decisi ma non ancora arrivati al successore (al massimo 250 ms) vanno persi e quella mossa si rigioca.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:jantaku_engine/jantaku_engine.dart';
 
+import 'host.dart' show Reach, reachFromJson;
 import 'link.dart';
 import 'protocol.dart';
 
@@ -15,13 +16,25 @@ class LobbySeat {
 /// A player's (or spectator's) side of a room: rebuilds its [TableView] from
 /// the host's redacted events and keeps what it may do next.
 class RoomClient {
-  RoomClient(this._link) {
+  /// With [silence], a host heard from for longer than that counts as gone
+  /// (its Wi-Fi died without closing the socket).
+  RoomClient(this._link, {Duration? silence}) {
     _sub = _link.incoming.listen(
       _onMessage,
       onDone: _onDone,
       onError: (_) => _onDone(),
     );
+    if (silence != null) {
+      _watch = Timer.periodic(silence ~/ 4, (_) {
+        if (DateTime.now().difference(lastHeard) > silence) {
+          _link.close();
+          _onDone();
+        }
+      });
+    }
   }
+
+  Timer? _watch;
 
   final Link _link;
   late final StreamSubscription<String> _sub;
@@ -47,6 +60,15 @@ class RoomClient {
   ({int seat, DateTime baseEnd, DateTime end})? timer;
 
   final sync = SyncHash();
+
+  /// When the host was last heard from (it sends a heartbeat).
+  DateTime lastHeard = DateTime.now();
+
+  /// Only on a successor: the latest full room to take over with.
+  Map<String, Object?>? hostState;
+
+  /// Who takes over, in order, if the host goes.
+  List<({int seat, Reach reach})> successors = const [];
   final _changes = StreamController<void>.broadcast();
 
   /// Fires on every state change.
@@ -57,9 +79,16 @@ class RoomClient {
     String? code,
     String? token,
     bool spectate = false,
+    Reach? reach,
   }) => _link.send(
     Msg.encode(
-      Msg.hello(name: name, code: code, token: token, spectate: spectate),
+      Msg.hello(
+        name: name,
+        code: code,
+        token: token,
+        spectate: spectate,
+        reach: reach,
+      ),
     ),
   );
 
@@ -75,12 +104,15 @@ class RoomClient {
   void say(String text) => _link.send(Msg.encode({'t': 'chat', 'text': text}));
 
   Future<void> close() async {
+    _watch?.cancel();
     await _sub.cancel();
     await _link.close();
     await _changes.close();
   }
 
   void _onDone() {
+    _watch?.cancel();
+    if (disconnected) return;
     disconnected = true;
     if (!_changes.isClosed) _changes.add(null);
   }
@@ -106,7 +138,13 @@ class RoomClient {
     } on FormatException {
       return;
     }
+    lastHeard = DateTime.now();
     switch (m['t']) {
+      case 'beat':
+        return;
+      case 'state':
+        hostState = m['room'] as Map<String, Object?>;
+        return;
       case 'welcome':
         seat = m['seat'] as int;
         token = m['token'] as String? ?? token;
@@ -125,6 +163,12 @@ class RoomClient {
         ];
         spectators = m['spectators'] as int;
         phase = m['phase'] as String;
+        successors = [
+          for (final x
+              in (m['successors'] as List? ?? const [])
+                  .cast<Map<String, Object?>>())
+            (seat: x['seat'] as int, reach: reachFromJson(x)!),
+        ];
       case 'event':
         _apply(m['e'] as Map<String, Object?>);
       case 'resync':

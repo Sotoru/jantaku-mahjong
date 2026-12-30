@@ -16,7 +16,15 @@ enum Phase { lobby, playing, handEnd, gameOver }
 
 /// What the table shows: this player's redacted view plus what they may do.
 class GameSnapshot {
-  GameSnapshot({required this.client, required this.phase, this.end});
+  GameSnapshot({
+    required this.client,
+    required this.phase,
+    this.end,
+    this.migrating = false,
+  });
+
+  /// The host went away and the room is moving to another device.
+  final bool migrating;
 
   final RoomClient client;
   final Phase phase;
@@ -159,9 +167,68 @@ class GameController extends Notifier<GameSnapshot?> {
   }) async {
     _teardown();
     role = Role.guest;
+    _name = name;
+    _reach = spectate ? null : await HostServer.reach();
     final link = await WsLink.connect(uri);
-    _attach(RoomClient(link));
-    _client!.hello(name: name, code: code, token: token, spectate: spectate);
+    _attach(RoomClient(link, silence: _silence));
+    _client!.hello(
+      name: name,
+      code: code,
+      token: token,
+      spectate: spectate,
+      reach: _reach,
+    );
+  }
+
+  /// A host not heard from for this long is gone (it beats every 2 s).
+  static const _silence = Duration(seconds: 7);
+  String _name = '';
+  Reach? _reach;
+
+  /// True while looking for the room after the host went away.
+  bool migrating = false;
+
+  /// The host went away mid-game: follow the room to its successor, or
+  /// become the host if this device is next in line.
+  Future<void> _migrate(RoomClient lost) async {
+    if (migrating) return;
+    migrating = true;
+    _emit();
+    final link = await failover(
+      lost,
+      dial: (r) async {
+        for (final a in r.addresses) {
+          try {
+            return await WsLink.connect(
+              Uri(scheme: 'ws', host: a, port: r.port, path: '/ws'),
+            );
+          } on Object {
+            continue;
+          }
+        }
+        throw StateError('no answer');
+      },
+      takeOver: HostServer.supported ? _takeOver : null,
+    );
+    migrating = false;
+    if (!identical(_client, lost)) return;
+    if (link == null) {
+      _emit();
+      return;
+    }
+    _sub?.cancel();
+    _attach(rejoin(lost, link, name: _name, reach: _reach, silence: _silence));
+  }
+
+  Future<Link> _takeOver(Map<String, Object?> state) async {
+    final r = room = HostRoom.restore(state, runBot: runBot);
+    role = Role.host;
+    server = await HostServer.start(r, name: _name);
+    // Others need a few seconds to notice and reconnect before bots play.
+    r.resume(grace: const Duration(seconds: 12));
+    final (mine, theirs) = memoryLinks();
+    r.accept(theirs);
+    return mine;
   }
 
   void _joinLocal({
@@ -214,6 +281,9 @@ class GameController extends Notifier<GameSnapshot?> {
   void _emit() {
     final c = _client;
     if (c == null) return;
+    if (c.disconnected && role == Role.guest && !migrating) {
+      scheduleMicrotask(() => _migrate(c));
+    }
     final v = c.view;
     final phase = switch (c.phase) {
       'over' => Phase.gameOver,
@@ -223,7 +293,12 @@ class GameController extends Notifier<GameSnapshot?> {
       _ => Phase.playing,
     };
     final end = v != null && v.ended ? handEndFromJson(v.log.last) : null;
-    state = GameSnapshot(client: c, phase: phase, end: end);
+    state = GameSnapshot(
+      client: c,
+      phase: phase,
+      end: end,
+      migrating: migrating,
+    );
     _scheduleSave();
     final bot = _autoplay;
     if (bot != null && v != null && c.legal.isNotEmpty) {

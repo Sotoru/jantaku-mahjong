@@ -315,4 +315,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get resumeGame => 'Riprendi partita';
+
+  @override
+  String get migrating =>
+      'Host caduto: la stanza passa a un altro dispositivo…';
 }

@@ -314,4 +314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resumeGame => 'Resume game';
+
+  @override
+  String get migrating => 'Host gone: moving the room to another device…';
 }

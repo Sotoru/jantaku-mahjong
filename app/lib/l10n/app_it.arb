@@ -92,5 +92,6 @@
   "hostOnlyNative": "Per ospitare serve l'app (iOS, Android, macOS, Windows, Linux); dal browser si può entrare.",
   "chat": "Messaggio",
   "you2": "tu",
-  "resumeGame": "Riprendi partita"
+  "resumeGame": "Riprendi partita",
+  "migrating": "Host caduto: la stanza passa a un altro dispositivo…"
 }

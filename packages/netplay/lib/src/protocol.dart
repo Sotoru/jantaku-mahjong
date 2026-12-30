@@ -2,9 +2,12 @@ import 'dart:convert';
 
 import 'package:jantaku_engine/jantaku_engine.dart';
 
+import 'host.dart' show Reach, reachToJson;
+
 /// Every message is one JSON object with a `t` field. Client to host:
 /// `hello`, `act`, `ready`, `chat`. Host to client: `welcome`, `reject`,
-/// `lobby`, `event`, `legal`, `timer`, `chat`, `gameOver`.
+/// `lobby`, `event`, `legal`, `timer`, `waiting`, `chat`, `gameOver`,
+/// `resync`, `beat` (heartbeat) and, to successors only, `state`.
 abstract final class Msg {
   static String encode(Map<String, Object?> m) => jsonEncode(m);
 
@@ -23,6 +26,7 @@ abstract final class Msg {
     String? code,
     String? token,
     bool spectate = false,
+    Reach? reach,
   }) => {
     't': 'hello',
     'protocol': protocolVersion,
@@ -30,6 +34,7 @@ abstract final class Msg {
     'code': ?code,
     'token': ?token,
     if (spectate) 'spectate': true,
+    if (reach != null) 'reach': reachToJson(reach),
   };
 
   static Map<String, Object?> act(Command c) => {'t': 'act', 'cmd': c.toJson()};

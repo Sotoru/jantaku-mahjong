@@ -182,5 +182,6 @@
   "hostOnlyNative": "Hosting needs the app (iOS, Android, macOS, Windows, Linux); the browser can join.",
   "chat": "Message",
   "you2": "you",
-  "resumeGame": "Resume game"
+  "resumeGame": "Resume game",
+  "migrating": "Host gone: moving the room to another device…"
 }

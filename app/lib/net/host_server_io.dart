@@ -83,6 +83,12 @@ class HostServer {
     return server;
   }
 
+  /// Where this device could host the room if the current host goes.
+  static Future<Reach?> reach() async {
+    final a = await _lanAddresses();
+    return a.isEmpty ? null : (addresses: a, port: defaultPort);
+  }
+
   static Future<List<String>> _lanAddresses() async {
     final out = <String>[];
     for (final i in await NetworkInterface.list(
