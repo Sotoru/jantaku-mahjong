@@ -18,14 +18,23 @@ dependencies:
     sdk: flutter
   intl: any
   flutter_svg: ^2.6.0
+  bonsoir: ^7.1.6
+  web_socket_channel: ^3.0.3
+  qr_flutter: ^4.1.0
+  path_provider: ^2.1.7
+  jantaku_netplay: any
+  archive: ^4.8.3
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   uses-material-design: true
   generate: true
   assets:
     - assets/tiles/
+    - assets/web/

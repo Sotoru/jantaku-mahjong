@@ -201,4 +201,117 @@ class AppLocalizationsEn extends AppLocalizations {
   String round(String wind, int n) {
     return '$wind $n';
   }
+
+  @override
+  String get solo => 'Play vs bots';
+
+  @override
+  String get hostGame => 'Host a LAN game';
+
+  @override
+  String get joinGame => 'Join a LAN game';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get roomCode => 'Room code (optional, 4 digits)';
+
+  @override
+  String get turnTimer => 'Turn timer';
+
+  @override
+  String get timerOff => 'Off';
+
+  @override
+  String seconds(int n) {
+    return '$n s';
+  }
+
+  @override
+  String get openRoom => 'Open the room';
+
+  @override
+  String get lobby => 'Room';
+
+  @override
+  String get startGame => 'Start (empty seats get bots)';
+
+  @override
+  String get seatBot => 'bot';
+
+  @override
+  String get seatEmpty => 'empty — a bot will play';
+
+  @override
+  String spectators(int n) {
+    return 'Spectators: $n';
+  }
+
+  @override
+  String get joinHint =>
+      'On the same Wi-Fi: open the app and pick this room, or scan the QR code / open the address in a browser.';
+
+  @override
+  String codeLabel(String code) {
+    return 'Code: $code';
+  }
+
+  @override
+  String get roomsFound => 'Rooms on this network';
+
+  @override
+  String get noRooms => 'Looking for rooms… none yet.';
+
+  @override
+  String get address => 'Host address (e.g. 192.168.1.20)';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get spectate => 'Watch as spectator';
+
+  @override
+  String get connecting => 'Connecting…';
+
+  @override
+  String get cannotConnect => 'Cannot reach the host.';
+
+  @override
+  String get rejectCode => 'Wrong room code.';
+
+  @override
+  String get rejectFull => 'The room is full.';
+
+  @override
+  String get rejectProtocol => 'Different app version: update both devices.';
+
+  @override
+  String get rejectToken => 'That seat is no longer available.';
+
+  @override
+  String get disconnected => 'Connection lost.';
+
+  @override
+  String get rejoin => 'Reconnect';
+
+  @override
+  String get waitingHost => 'Waiting for the host to start…';
+
+  @override
+  String get waitingOthers => 'Waiting for the others…';
+
+  @override
+  String get hostOnlyNative =>
+      'Hosting needs the app (iOS, Android, macOS, Windows, Linux); the browser can join.';
+
+  @override
+  String get chat => 'Message';
+
+  @override
+  String get you2 => 'you';
+
+  @override
+  String get resumeGame => 'Resume game';
 }

@@ -1,184 +1,249 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jantaku_ai/jantaku_ai.dart';
 import 'package:jantaku_engine/jantaku_engine.dart';
+import 'package:jantaku_netplay/jantaku_netplay.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../net/host_server.dart';
+import '../net/ws_link.dart';
 import '../settings.dart';
 import 'bot_runner.dart';
 
-enum Phase { playing, handEnd, gameOver }
+enum Phase { lobby, playing, handEnd, gameOver }
 
-/// What the table shows: the human's redacted view plus what they may do.
+/// What the table shows: this player's redacted view plus what they may do.
 class GameSnapshot {
-  GameSnapshot({
-    required this.view,
-    required this.legal,
-    required this.phase,
-    required this.handsPlayed,
-    this.end,
-    this.finalScores,
-  });
+  GameSnapshot({required this.client, required this.phase, this.end});
 
-  final TableView view;
-
-  /// The human's legal commands; empty while waiting for bots.
-  final List<Command> legal;
+  final RoomClient client;
   final Phase phase;
-  final int handsPlayed;
 
   /// The [HandWon] or [ExhaustiveDraw] that closed the hand.
   final Event? end;
-  final List<int>? finalScores;
+
+  TableView? get view => client.view;
+  List<Command> get legal => client.legal;
+  int get seat => client.seat ?? -1;
+  List<int>? get finalScores => client.finalScores;
+  List<LobbySeat> get players => client.players;
 }
 
-/// Runs a solo game: the human at seat 0, bots at 1-3. The engine stays the
-/// only source of truth; the human sees it through a redacted [TableView],
-/// exactly as a LAN client will in phase 5.
+/// How this device is in the room.
+enum Role { solo, host, guest }
+
+/// Every game, solo included, runs through a [HostRoom]: solo and host keep
+/// it on this device, a guest reaches someone else's over a WebSocket. The
+/// table always reads a [RoomClient], so it shows exactly what this seat may
+/// see whichever way the game is played.
 class GameController extends Notifier<GameSnapshot?> {
-  static const human = 0;
+  HostRoom? room;
+  HostServer? server;
+  RoomClient? _client;
+  StreamSubscription<void>? _sub;
+  Role role = Role.solo;
 
-  late Game _game;
-  late Kyoku _k;
-  late List<TableView> _views;
-  late List<HeuristicBot> _bots;
-  late Rng _seeds;
-  late Settings _settings;
-  var _seen = 0;
-  var _hands = 0;
-  var _generation = 0;
-  var _botBusy = false;
-  Timer? _timer;
-
-  /// Seat 0 is played by a bot too (tests, demo).
-  bool autoplay = false;
+  /// A bot plays this seat too (tests, demo).
+  HeuristicBot? _autoplay;
 
   @override
   GameSnapshot? build() {
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(_teardown);
     return null;
   }
 
-  void start({int? seed, bool autoplay = false}) {
-    _settings = ref.read(settingsProvider);
-    this.autoplay = autoplay;
-    final s = seed ?? DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-    _seeds = Rng(s ^ 0x5bd1e995);
-    _game = Game(seed: s, length: _settings.length);
-    _bots = [
-      for (var seat = 0; seat < 4; seat++)
-        HeuristicBot(
-          seat == human ? BotLevel.advanced : _settings.level,
-          seed: _seeds.nextUint32(),
-          length: _settings.length,
-          budget: const Duration(milliseconds: 600),
-        ),
-    ];
-    _hands = 0;
-    _generation++;
-    _nextHand();
+  RoomConfig _config({String? code, int? turnSeconds}) {
+    final s = ref.read(settingsProvider);
+    return RoomConfig(
+      length: s.length,
+      botLevel: s.level,
+      code: code,
+      turnSeconds: turnSeconds,
+      botDelayMs: s.speed.delay.inMilliseconds,
+      claimDelayMs: role == Role.solo ? (0, 0) : (300, 900),
+    );
   }
 
-  void quit() {
-    _generation++;
-    _timer?.cancel();
-    state = null;
-  }
-
-  /// The human's command; ignored unless legal right now.
-  void act(Command c) {
-    if (state?.phase != Phase.playing || !_k.legal(human).contains(c)) return;
-    _k.apply(c);
-    _feed();
-    if (!_botBusy) _advance();
-  }
-
-  /// After the hand-end screen.
-  void next() {
-    if (state?.phase != Phase.handEnd) return;
-    _game.finishKyoku(_k.result!);
-    if (_game.over) {
-      _emit(Phase.gameOver, finalScores: _game.scores);
-    } else {
-      _nextHand();
-    }
-  }
-
-  void _nextHand() {
-    _k = _game.nextKyoku();
-    _hands++;
-    _views = [for (var s = 0; s < 4; s++) TableView(s)];
-    _seen = 0;
-    _feed();
-    _advance();
-  }
-
-  void _feed() {
-    for (; _seen < _k.events.length; _seen++) {
-      for (final v in _views) {
-        v.apply(_k.events[_seen].toJson(viewer: v.seat));
+  /// A solo game against three bots, started right away.
+  void startSolo({int? seed, bool autoplay = false}) {
+    _teardown();
+    role = Role.solo;
+    final r = room = HostRoom(_config(), seed: seed, runBot: runBot);
+    _joinLocal(autoplay: autoplay);
+    // Deal once our own hello has seated us.
+    late final StreamSubscription<void> once;
+    once = _client!.changes.listen((_) {
+      if (_client?.seat != null) {
+        once.cancel();
+        r.start();
       }
-    }
-  }
-
-  void _advance() {
-    if (_k.ended) {
-      _emit(Phase.handEnd, end: _k.events.last);
-      return;
-    }
-    final pending = _k.pendingSeats;
-    final bots = pending.where((s) => s != human || autoplay).toList();
-    if (bots.isNotEmpty) {
-      final s = bots.first;
-      final claim = _k.legal(s).any((c) => c is Pass);
-      _emit(Phase.playing);
-      _schedule(claim ? Duration.zero : _settings.speed.delay, () async {
-        _botBusy = true;
-        final gen = _generation;
-        final legal = _k.legal(s);
-        final cmd = await runBot(
-          _bots[s],
-          _views[s],
-          legal,
-          _seeds.nextUint32(),
-        );
-        _botBusy = false;
-        if (gen != _generation) return;
-        if (_k.legal(s).contains(cmd)) {
-          _k.apply(cmd);
-          _feed();
-        }
-        _advance();
-      });
-      return;
-    }
-    _emit(Phase.playing);
-    final legal = _k.legal(human);
-    // In riichi with nothing to decide, the drawn tile goes by itself.
-    if (_views[human].isRiichi(human) &&
-        legal.length == 1 &&
-        legal.single is Discard) {
-      _schedule(_settings.speed.delay, () async => act(legal.single));
-    }
-  }
-
-  void _schedule(Duration d, Future<void> Function() f) {
-    _timer?.cancel();
-    final gen = _generation;
-    _timer = Timer(d, () {
-      if (gen == _generation) f();
     });
   }
 
-  void _emit(Phase phase, {Event? end, List<int>? finalScores}) {
-    state = GameSnapshot(
-      view: _views[human],
-      legal: phase == Phase.playing && !autoplay ? _k.legal(human) : const [],
-      phase: phase,
-      handsPlayed: _hands,
-      end: end,
-      finalScores: finalScores,
+  static final _prefs = SharedPreferencesAsync();
+  static const _savedKey = 'savedGame';
+  Timer? _saveTimer;
+
+  /// Whether a solo or hosted game was left unfinished on this device.
+  static Future<bool> hasSaved() => _prefs.containsKey(_savedKey);
+
+  /// Rebuilds the last unfinished game and sits this device back at its seat.
+  /// A hosted game reopens the room so guests rejoin with their tokens.
+  Future<void> resumeSaved() async {
+    final raw = await _prefs.getString(_savedKey);
+    if (raw == null) return;
+    final j = jsonDecode(raw) as Map<String, Object?>;
+    _teardown();
+    role = Role.values.byName(j['role'] as String);
+    final r = room = HostRoom.restore(
+      j['room'] as Map<String, Object?>,
+      runBot: runBot,
     );
+    final name = j['name'] as String?;
+    if (role == Role.host) server = await HostServer.start(r, name: name);
+    _joinLocal(code: r.config.code, name: name, token: j['token'] as String?);
+    late final StreamSubscription<void> once;
+    once = _client!.changes.listen((_) {
+      if (_client?.seat != null) {
+        once.cancel();
+        r.resume();
+      }
+    });
+  }
+
+  void _scheduleSave() {
+    if (role == Role.guest || room == null) return;
+    _saveTimer ??= Timer(const Duration(milliseconds: 500), () {
+      _saveTimer = null;
+      final r = room;
+      final c = _client;
+      if (r == null || c == null || c.token == null) return;
+      if (r.phase == RoomPhase.over) {
+        _prefs.remove(_savedKey);
+        return;
+      }
+      if (r.phase == RoomPhase.lobby) return;
+      _prefs.setString(
+        _savedKey,
+        jsonEncode({
+          'role': role.name,
+          'name': r.seats[c.seat!].name,
+          'token': c.token,
+          'room': r.save(),
+        }),
+      );
+    });
+  }
+
+  /// Opens a LAN room on this device; [start] deals once players are in.
+  Future<void> host({String? code, int? turnSeconds, String? name}) async {
+    _teardown();
+    role = Role.host;
+    room = HostRoom(
+      _config(code: code, turnSeconds: turnSeconds),
+      runBot: runBot,
+    );
+    server = await HostServer.start(room!, name: name);
+    _joinLocal(code: code, name: name);
+  }
+
+  /// Joins someone else's room. Throws if the host cannot be reached.
+  Future<void> join(
+    Uri uri, {
+    required String name,
+    String? code,
+    String? token,
+    bool spectate = false,
+  }) async {
+    _teardown();
+    role = Role.guest;
+    final link = await WsLink.connect(uri);
+    _attach(RoomClient(link));
+    _client!.hello(name: name, code: code, token: token, spectate: spectate);
+  }
+
+  void _joinLocal({
+    bool autoplay = false,
+    String? code,
+    String? name,
+    String? token,
+  }) {
+    final (mine, theirs) = memoryLinks();
+    room!.accept(theirs);
+    if (autoplay) _autoplay = HeuristicBot(BotLevel.advanced, seed: 1);
+    _attach(RoomClient(mine));
+    _client!.hello(name: name ?? 'You', code: code, token: token);
+  }
+
+  void _attach(RoomClient c) {
+    _client = c;
+    _sub = c.changes.listen((_) => _emit());
+    _emit();
+  }
+
+  /// Host only: fills empty seats with bots and deals.
+  void start() => room?.start();
+
+  /// This player's command; ignored unless legal right now.
+  void act(Command c) => _client?.act(c);
+
+  /// Done with the hand-end screen.
+  void next() => _client?.ready();
+
+  void quit() {
+    _teardown();
+    state = null;
+  }
+
+  void _teardown() {
+    _saveTimer?.cancel();
+    _saveTimer = null;
+    _sub?.cancel();
+    _client?.close();
+    server?.stop();
+    room?.close();
+    _sub = null;
+    _client = null;
+    server = null;
+    room = null;
+    _autoplay = null;
+  }
+
+  void _emit() {
+    final c = _client;
+    if (c == null) return;
+    final v = c.view;
+    final phase = switch (c.phase) {
+      'over' => Phase.gameOver,
+      'lobby' => Phase.lobby,
+      _ when v == null => Phase.lobby,
+      _ when v.ended => Phase.handEnd,
+      _ => Phase.playing,
+    };
+    final end = v != null && v.ended ? handEndFromJson(v.log.last) : null;
+    state = GameSnapshot(client: c, phase: phase, end: end);
+    _scheduleSave();
+    final bot = _autoplay;
+    if (bot != null && v != null && c.legal.isNotEmpty) {
+      final cmd = bot.decide(v, c.legal);
+      scheduleMicrotask(() => c.act(cmd));
+    }
+    _autoDiscardInRiichi(c);
+  }
+
+  /// In riichi with nothing to decide, the drawn tile goes by itself.
+  void _autoDiscardInRiichi(RoomClient c) {
+    final v = c.view;
+    final legal = c.legal;
+    if (v == null || !v.isRiichi(v.seat) || legal.length != 1) return;
+    final only = legal.single;
+    if (only is! Discard) return;
+    final delay = ref.read(settingsProvider).speed.delay;
+    Timer(delay, () {
+      if (identical(_client, c)) c.act(only);
+    });
   }
 }
 

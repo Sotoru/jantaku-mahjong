@@ -6,6 +6,8 @@ environment:
 resolution: workspace
 dependencies:
   jantaku_engine: any
+  jantaku_ai: any
 dev_dependencies:
+  archive: ^4.8.3
   lints: ^6.0.0
   test: ^1.25.6

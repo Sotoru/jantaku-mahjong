@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -22,6 +23,13 @@ class TableScreen extends ConsumerStatefulWidget {
 class _TableScreenState extends ConsumerState<TableScreen> {
   /// Index into the hand of the tile picked with keyboard or first tap.
   int? _selected;
+
+  /// Seat shown at the bottom, and player names from the lobby.
+  int _me = 0;
+  List<String> _names = const [];
+
+  /// Seat [offset] places to the right of [_me] (1 right, 2 across, 3 left).
+  int _rel(int offset) => (_me + offset) % 4;
   bool _riichiMode = false;
   final _focus = FocusNode();
 
@@ -35,7 +43,19 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   Widget build(BuildContext context) {
     final snap = ref.watch(gameProvider);
     final l = AppLocalizations.of(context);
-    if (snap == null) return const Scaffold();
+    if (snap == null || snap.view == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF14532D),
+        body: Center(
+          child: snap?.client.disconnected ?? false
+              ? Text(
+                  l.disconnected,
+                  style: const TextStyle(color: Colors.white),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
     final kanji = ref.watch(settingsProvider.select((s) => s.kanji));
     return PopScope(
       canPop: false,
@@ -58,8 +78,23 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                   builder: (context, box) =>
                       _table(context, snap, box, l, kanji),
                 ),
-                if (snap.phase != Phase.playing)
+                if (snap.phase == Phase.handEnd || snap.phase == Phase.gameOver)
                   Positioned.fill(child: HandEndPanel(snap: snap)),
+                if (snap.client.timer case final t?
+                    when t.seat == snap.seat && snap.legal.isNotEmpty)
+                  Positioned(
+                    top: 4,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: _TurnClock(t.baseEnd, t.end)),
+                  ),
+                if (snap.client.disconnected)
+                  Positioned(
+                    top: 40,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: Chip(label: Text(l.disconnected))),
+                  ),
               ],
             ),
           ),
@@ -94,7 +129,10 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     AppLocalizations l,
     bool kanji,
   ) {
-    final v = snap.view;
+    final v = snap.view!;
+    final me = snap.seat < 0 ? 0 : snap.seat;
+    _me = me;
+    _names = [for (final p in snap.players) p.name];
     // Hand of 14 plus melds must fit the width; rivers scale with the rest.
     // ponytail: sizes from fixed ratios; a per-device tile-size setting comes
     // with accessibility options.
@@ -107,9 +145,9 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         Expanded(
           child: Row(
             children: [
-              _sideSeat(v, 3, opp, quarter: 1),
-              Expanded(child: _center(v, riverW, l, kanji)),
-              _sideSeat(v, 1, opp, quarter: 3),
+              _sideSeat(v, _rel(3), opp, quarter: 1),
+              Expanded(child: _center(v, me, riverW, l, kanji)),
+              _sideSeat(v, _rel(1), opp, quarter: 3),
             ],
           ),
         ),
@@ -164,7 +202,10 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           fontWeight: FontWeight.bold,
         ),
       ),
-      Text(seatName(l, s), style: const TextStyle(color: Colors.white)),
+      Text(
+        _names.length == 4 && _names[s].isNotEmpty ? _names[s] : seatName(l, s),
+        style: const TextStyle(color: Colors.white),
+      ),
       Text(
         v.scores.isEmpty ? '' : '${v.scores[s]}',
         style: const TextStyle(color: Colors.amberAccent),
@@ -209,36 +250,44 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         ),
       );
 
-  Widget _center(TableView v, double w, AppLocalizations l, bool kanji) =>
-      Column(
-        children: [
-          FittedBox(
-            child: Row(spacing: 8, children: [_badge(v, 2), _melds(v, 2, w)]),
-          ),
-          Expanded(
-            child: FittedBox(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Column(
+  Widget _center(
+    TableView v,
+    int me,
+    double w,
+    AppLocalizations l,
+    bool kanji,
+  ) => Column(
+    children: [
+      FittedBox(
+        child: Row(
+          spacing: 8,
+          children: [_badge(v, _rel(2)), _melds(v, _rel(2), w)],
+        ),
+      ),
+      Expanded(
+        child: FittedBox(
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Column(
+              spacing: 6,
+              children: [
+                RotatedBox(quarterTurns: 2, child: _river(v, _rel(2), w)),
+                Row(
                   spacing: 6,
                   children: [
-                    RotatedBox(quarterTurns: 2, child: _river(v, 2, w)),
-                    Row(
-                      spacing: 6,
-                      children: [
-                        RotatedBox(quarterTurns: 1, child: _river(v, 3, w)),
-                        _dora(v, w, l),
-                        RotatedBox(quarterTurns: 3, child: _river(v, 1, w)),
-                      ],
-                    ),
-                    _river(v, 0, w),
+                    RotatedBox(quarterTurns: 1, child: _river(v, _rel(3), w)),
+                    _dora(v, w, l),
+                    RotatedBox(quarterTurns: 3, child: _river(v, _rel(1), w)),
                   ],
                 ),
-              ),
+                _river(v, me, w),
+              ],
             ),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 
   Widget _dora(TableView v, double w, AppLocalizations l) => Container(
     padding: const EdgeInsets.all(6),
@@ -330,7 +379,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   ];
 
   void _tapTile(GameSnapshot snap, int i) {
-    final hand = _handOrder(snap.view);
+    final hand = _handOrder(snap.view!);
     final t = hand[i];
     final options = _discardsFor(snap, t);
     final pick = options.where((d) => d.riichi == _riichiMode);
@@ -356,7 +405,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   }
 
   Widget _hand(GameSnapshot snap, double w) {
-    final v = snap.view;
+    final v = snap.view!;
     final hand = _handOrder(v);
     final drawn = v.turn == v.seat && v.lastDraw != null;
     return Padding(
@@ -365,7 +414,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            _badge(v, 0, vertical: true),
+            _badge(v, _me, vertical: true),
             const SizedBox(width: 8),
             for (final (i, t) in hand.indexed) ...[
               if (drawn && i == hand.length - 1) SizedBox(width: w * 0.4),
@@ -385,7 +434,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               ),
             ],
             SizedBox(width: w * 0.5),
-            _melds(v, 0, w * 0.8),
+            _melds(v, _me, w * 0.8),
           ],
         ),
       ),
@@ -396,6 +445,12 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final buttons = <Widget>[];
     void add(String label, Command c, {bool primary = true}) => buttons.add(
       (primary ? FilledButton.new : OutlinedButton.new)(
+        style: primary
+            ? null
+            : OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white70),
+              ),
         onPressed: () {
           setState(() => _selected = null);
           ref.read(gameProvider.notifier).act(c);
@@ -474,7 +529,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       }
       return;
     }
-    final hand = _handOrder(snap.view);
+    final hand = _handOrder(snap.view!);
     final i = _handKeys.indexOf(key);
     if (i >= 0 && i < hand.length) {
       setState(() => _selected = i);
@@ -514,5 +569,43 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         first<Pass>();
       default:
     }
+  }
+}
+
+/// Seconds left on this player's turn: base time, then the reserve in red.
+class _TurnClock extends StatefulWidget {
+  const _TurnClock(this.baseEnd, this.end);
+
+  final DateTime baseEnd;
+  final DateTime end;
+
+  @override
+  State<_TurnClock> createState() => _TurnClockState();
+}
+
+class _TurnClockState extends State<_TurnClock> {
+  late final Timer _tick = Timer.periodic(
+    const Duration(milliseconds: 250),
+    (_) => setState(() {}),
+  );
+
+  @override
+  void dispose() {
+    _tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _tick;
+    final now = DateTime.now();
+    final inReserve = now.isAfter(widget.baseEnd);
+    final left = (inReserve ? widget.end : widget.baseEnd).difference(now);
+    final secs = (left.inMilliseconds / 1000).ceil().clamp(0, 999);
+    return Chip(
+      avatar: const Icon(Icons.timer, size: 18),
+      backgroundColor: inReserve ? Colors.red.shade100 : null,
+      label: Text(inReserve ? '+$secs' : '$secs'),
+    );
   }
 }

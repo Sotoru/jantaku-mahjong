@@ -7,6 +7,7 @@ import '../game/controller.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'labels.dart';
+import 'lan.dart';
 import 'table.dart';
 
 class MenuScreen extends ConsumerWidget {
@@ -25,17 +26,54 @@ class MenuScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              FutureBuilder(
+                future: GameController.hasSaved(),
+                builder: (context, saved) => saved.data ?? false
+                    ? Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: FilledButton.icon(
+                          icon: const Icon(Icons.restore),
+                          label: Text(l.resumeGame),
+                          onPressed: () async {
+                            final nav = Navigator.of(context);
+                            await ref.read(gameProvider.notifier).resumeSaved();
+                            nav.push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const TableScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               FilledButton.icon(
                 icon: const Icon(Icons.play_arrow),
-                label: Text(l.newGame),
+                label: Text(l.solo),
                 onPressed: () {
-                  ref.read(gameProvider.notifier).start();
+                  ref.read(gameProvider.notifier).startSolo();
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const TableScreen(),
                     ),
                   );
                 },
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.wifi_tethering),
+                label: Text(l.hostGame),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HostScreen()),
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.login),
+                label: Text(l.joinGame),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const JoinScreen()),
+                ),
               ),
               const SizedBox(height: 24),
               Text(l.settings, style: Theme.of(context).textTheme.titleMedium),

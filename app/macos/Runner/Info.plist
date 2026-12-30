@@ -28,5 +28,11 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Jantaku Mahjong finds and hosts games on your local network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_jantaku._tcp</string>
+	</array>
 </dict>
 </plist>

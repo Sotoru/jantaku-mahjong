@@ -10,13 +10,34 @@ import 'tile.dart';
 
 /// Hand result over the table: every yaku, dora, fu item and payment, then
 /// the final ranking when the game is over.
-class HandEndPanel extends ConsumerWidget {
+class HandEndPanel extends ConsumerStatefulWidget {
   const HandEndPanel({super.key, required this.snap});
 
   final GameSnapshot snap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HandEndPanel> createState() => _HandEndPanelState();
+}
+
+class _HandEndPanelState extends ConsumerState<HandEndPanel> {
+  /// Pressed "next": waiting for the other players.
+  bool _waiting = false;
+
+  GameSnapshot get snap => widget.snap;
+
+  @override
+  void didUpdateWidget(HandEndPanel old) {
+    super.didUpdateWidget(old);
+    if (old.snap.view != widget.snap.view) _waiting = false;
+  }
+
+  String _name(AppLocalizations l, int s) {
+    final p = snap.players;
+    return p.length == 4 && p[s].name.isNotEmpty ? p[s].name : seatName(l, s);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final kanji = ref.watch(settingsProvider.select((s) => s.kanji));
     final game = ref.read(gameProvider.notifier);
@@ -48,8 +69,19 @@ class HandEndPanel extends ConsumerWidget {
                                 game.quit();
                                 Navigator.of(context).pop();
                               }
-                            : game.next,
-                        child: Text(over ? l.backToMenu : l.next),
+                            : _waiting
+                            ? null
+                            : () {
+                                setState(() => _waiting = true);
+                                game.next();
+                              },
+                        child: Text(
+                          over
+                              ? l.backToMenu
+                              : _waiting
+                              ? l.waitingOthers
+                              : l.next,
+                        ),
                       ),
                     ),
                   ],
@@ -72,8 +104,8 @@ class HandEndPanel extends ConsumerWidget {
           final s = scores[i];
           out.addAll([
             Text(
-              '${l.handWon(seatName(l, w.seat))} '
-              '${w.from == null ? l.byTsumo : l.byRon(seatName(l, w.from!))}',
+              '${l.handWon(_name(l, w.seat))} '
+              '${w.from == null ? l.byTsumo : l.byRon(_name(l, w.from!))}',
               style: theme.titleLarge,
             ),
             _tiles([...w.hand]..remove(w.tile), w.tile, w.melds),
@@ -117,7 +149,7 @@ class HandEndPanel extends ConsumerWidget {
             Row(
               spacing: 8,
               children: [
-                SizedBox(width: 72, child: Text(seatName(l, s))),
+                SizedBox(width: 72, child: Text(_name(l, s))),
                 Text(
                   nagashi.contains(s)
                       ? l.nagashi
@@ -137,14 +169,14 @@ class HandEndPanel extends ConsumerWidget {
   }
 
   Widget _deltas(AppLocalizations l) {
-    final v = snap.view;
+    final v = snap.view!;
     final d = v.deltas ?? const [0, 0, 0, 0];
     return Wrap(
       spacing: 16,
       children: [
         for (var s = 0; s < 4; s++)
           Text(
-            '${seatName(l, s)}: ${v.scores[s]} '
+            '${_name(l, s)}: ${v.scores[s]} '
             '(${d[s] >= 0 ? '+' : ''}${d[s]})',
             style: TextStyle(
               color: d[s] > 0
@@ -169,7 +201,7 @@ class HandEndPanel extends ConsumerWidget {
       Text(l.gameOver, style: Theme.of(context).textTheme.headlineSmall),
       Text(l.finalRanking),
       for (final (i, s) in order.indexed)
-        _line('${i + 1}. ${seatName(l, s)}', '${scores[s]}', bold: s == 0),
+        _line('${i + 1}. ${_name(l, s)}', '${scores[s]}', bold: s == snap.seat),
     ];
   }
 

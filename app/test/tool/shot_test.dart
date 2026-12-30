@@ -28,7 +28,7 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(container: c, child: const JantakuApp()),
       );
-      c.read(gameProvider.notifier).start(seed: 3, autoplay: true);
+      c.read(gameProvider.notifier).startSolo(seed: 3, autoplay: true);
       tester
           .state<NavigatorState>(find.byType(Navigator))
           .push(MaterialPageRoute<void>(builder: (_) => const TableScreen()));

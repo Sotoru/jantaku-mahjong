@@ -51,7 +51,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python ✅ |
 | 3 | IA: bot livelli 1–4, partite bot contro bot in CI ✅ |
 | 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji ✅ |
-| 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione |
+| 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione ✅ |
 | 6 | Host migration |
 | 7 | Tutor e partita guidata |
 | 8 | Contenuti: Accademia, Campagna, Puzzle, glossario |
@@ -129,5 +129,46 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
 - **Limiti noti**:
   - le impostazioni non sono ancora salvate su disco (arrivano con il profilo in fase 9);
   - "riduci movimento" per ora disattiva solo le animazioni del tema, perché il tavolo non ne ha altre;
-  - niente timer per turno in solo (arriva con la LAN in fase 5);
   - le dimensioni delle tessere non si possono ancora regolare a mano.
+
+## Fase 5: note di implementazione
+- **Stanza** (`packages/netplay`, Dart puro): `HostRoom` è l'unica autorità.
+  - Tiene il motore, assegna i posti agli umani e ai bot e manda a ciascuno solo gli eventi oscurati per il suo posto (`toJson(viewer:)`), più i comandi legali.
+  - Il trasporto è astratto in `Link`: link in memoria per il solo e i test, WebSocket per la LAN.
+  - Anche il **solo passa dalla stanza**, quindi solo, host e ospite usano lo stesso tavolo e lo stesso codice.
+- **Protocollo** JSON:
+  - dal client: `hello` (versione, nome, codice, token, spettatore), `act`, `ready`, `chat`;
+  - dall'host: `welcome`, `reject` (protocol/code/full/token), `lobby`, `event`, `legal`, `timer`, `waiting`, `chat`, `gameOver`, `resync`;
+  - `SyncHash` (FNV-1a sugli eventi) permette di confrontare lo stato.
+- **Regole della stanza**:
+  - ritardo casuale di 300–900 ms dopo ogni scarto in LAN (0 in solo), così i tempi non rivelano chi può chiamare;
+  - timer per turno con riserva (20 s); allo scadere si passa o si scarta la tessera pescata;
+  - chi cade viene sostituito da un bot e rientra con il suo token, ricevendo un `resync`;
+  - spettatori senza limite, che vedono solo le informazioni pubbliche;
+  - a fine mano si va avanti quando tutti gli umani connessi hanno premuto "Mano successiva".
+- **Host nativo** (`app/lib/net/host_server_io.dart`): `HttpServer` di `dart:io` sulla porta **47210** (in caso di conflitto una porta libera).
+  - `/ws` è il WebSocket.
+  - Ogni altro percorso serve il **client web** preso da `assets/web/web.zip` (`tool/bundle_web.sh`, eseguito nella release prima delle build native), con `Cache-Control: no-cache`.
+  - Annuncio mDNS con bonsoir (`_jantaku._tcp`).
+  - Nella lobby mostra QR (`http://IP:47210/#join` oppure `#code=XXXX`), indirizzi, posti e spettatori.
+- **Client web**: aperto dall'host (porta 47210 oppure `#join`/`#code=`), va subito alla schermata "Entra" con l'indirizzo già compilato.
+  - Nome e token del posto restano in `shared_preferences`: dopo un reload la pagina si risiede da sola.
+  - Se il token non vale più (nuova stanza) entra da capo.
+- **Riprendi partita**: in solo e da host, lo stato della stanza (`HostRoom.save()`, cioè config, seed e comandi) viene salvato a ogni cambiamento e cancellato a fine partita.
+  - Dal menu "Riprendi partita" lo ricostruisce rigiocando i comandi.
+  - Da host riapre la stanza: gli ospiti rientrano con il loro token.
+- **Permessi**:
+  - macOS: entitlement server e client;
+  - Android: INTERNET, Wi-Fi, multicast, cleartext;
+  - iOS/macOS: `NSLocalNetworkUsageDescription` e `NSBonjourServices`.
+- **Test**:
+  - `packages/netplay/test/room_test.dart`: partita intera, oscuramento e spettatori, codice e stanza piena, caduta e rientro, token errato, timer, salvataggio e ripresa;
+  - `app/test/lan_test.dart`: due client su WebSocket veri in loopback;
+  - widget test della ripresa;
+  - `packages/netplay/tool/serve.dart [web.zip] [codice|-] [secondi]` è un host senza interfaccia per le prove a mano: con questo il client web è stato provato nel browser (entrata, mano intera, fine mano, reload con rientro, timer con riserva e scarto automatico).
+- **Limiti noti**:
+  - il web non può fare da host né trovare stanze con mDNS: si entra con QR o indirizzo;
+  - su Linux mDNS richiede Avahi;
+  - mDNS e host nativo non sono ancora provati su dispositivi reali (Android e Mac fisici);
+  - la chat c'è nel protocollo ma non ha interfaccia (giocando nella stessa stanza non serve);
+  - il salvataggio sta in `shared_preferences` finché non arriva SQLite in fase 9.

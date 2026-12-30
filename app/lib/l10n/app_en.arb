@@ -21,13 +21,37 @@
   "reduceMotion": "Reduce motion",
   "you": "You",
   "bot": "Bot {n}",
-  "@bot": {"placeholders": {"n": {"type": "int"}}},
+  "@bot": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "tilesLeft": "Tiles left: {n}",
-  "@tilesLeft": {"placeholders": {"n": {"type": "int"}}},
+  "@tilesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "honba": "Honba {n}",
-  "@honba": {"placeholders": {"n": {"type": "int"}}},
+  "@honba": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sticks": "Riichi sticks {n}",
-  "@sticks": {"placeholders": {"n": {"type": "int"}}},
+  "@sticks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "dora": "Dora",
   "ura": "Ura dora",
   "actTsumo": "Tsumo",
@@ -40,19 +64,46 @@
   "riichiPick": "Riichi: pick the discard",
   "cancel": "Cancel",
   "handWon": "{who} wins",
-  "@handWon": {"placeholders": {"who": {"type": "String"}}},
+  "@handWon": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "byTsumo": "by tsumo",
   "byRon": "by ron from {who}",
-  "@byRon": {"placeholders": {"who": {"type": "String"}}},
+  "@byRon": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "draw": "Exhaustive draw (Ryuukyoku)",
   "tenpai": "Tenpai",
   "noten": "Noten",
   "nagashi": "Nagashi mangan",
   "hanFu": "{han} han {fu} fu",
-  "@hanFu": {"placeholders": {"han": {"type": "int"}, "fu": {"type": "int"}}},
+  "@hanFu": {
+    "placeholders": {
+      "han": {
+        "type": "int"
+      },
+      "fu": {
+        "type": "int"
+      }
+    }
+  },
   "fuBreakdown": "Fu",
   "basePoints": "Base points: {n}",
-  "@basePoints": {"placeholders": {"n": {"type": "int"}}},
+  "@basePoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "points": "Points",
   "next": "Next hand",
   "gameOver": "Game over",
@@ -66,5 +117,70 @@
   "wind2": "West",
   "wind3": "North",
   "round": "{wind} {n}",
-  "@round": {"placeholders": {"wind": {"type": "String"}, "n": {"type": "int"}}}
+  "@round": {
+    "placeholders": {
+      "wind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "solo": "Play vs bots",
+  "hostGame": "Host a LAN game",
+  "joinGame": "Join a LAN game",
+  "yourName": "Your name",
+  "roomCode": "Room code (optional, 4 digits)",
+  "turnTimer": "Turn timer",
+  "timerOff": "Off",
+  "seconds": "{n} s",
+  "@seconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openRoom": "Open the room",
+  "lobby": "Room",
+  "startGame": "Start (empty seats get bots)",
+  "seatBot": "bot",
+  "seatEmpty": "empty — a bot will play",
+  "spectators": "Spectators: {n}",
+  "@spectators": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "joinHint": "On the same Wi-Fi: open the app and pick this room, or scan the QR code / open the address in a browser.",
+  "codeLabel": "Code: {code}",
+  "@codeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsFound": "Rooms on this network",
+  "noRooms": "Looking for rooms… none yet.",
+  "address": "Host address (e.g. 192.168.1.20)",
+  "connect": "Connect",
+  "spectate": "Watch as spectator",
+  "connecting": "Connecting…",
+  "cannotConnect": "Cannot reach the host.",
+  "rejectCode": "Wrong room code.",
+  "rejectFull": "The room is full.",
+  "rejectProtocol": "Different app version: update both devices.",
+  "rejectToken": "That seat is no longer available.",
+  "disconnected": "Connection lost.",
+  "rejoin": "Reconnect",
+  "waitingHost": "Waiting for the host to start…",
+  "waitingOthers": "Waiting for the others…",
+  "hostOnlyNative": "Hosting needs the app (iOS, Android, macOS, Windows, Linux); the browser can join.",
+  "chat": "Message",
+  "you2": "you",
+  "resumeGame": "Resume game"
 }

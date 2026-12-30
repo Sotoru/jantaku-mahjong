@@ -231,3 +231,76 @@ class ExhaustiveDraw extends Event {
     'deltas': deltas,
   };
 }
+
+/// Rebuilds a [HandWon] or [ExhaustiveDraw] from its JSON (the same for
+/// every viewer, it hides nothing), so a remote client can show the full
+/// hand-end breakdown. Null for any other event.
+Event? handEndFromJson(Map<String, Object?> j) {
+  List<int> ints(Object? x) => (x as List).cast<int>();
+  switch (j['t']) {
+    case 'handWon':
+      final yakuByName = Yaku.values.asNameMap();
+      return HandWon(
+        [
+          for (final w in (j['wins'] as List).cast<Map<String, Object?>>())
+            WinInfo(
+              seat: w['seat'] as int,
+              tile: Tile(w['tile'] as int),
+              from: w['from'] as int?,
+              hand: tilesFromJson(w['hand']),
+              melds: [
+                for (final m
+                    in (w['melds'] as List).cast<Map<String, Object?>>())
+                  Meld.fromJson(m),
+              ],
+              riichi: w['riichi'] == true,
+              doubleRiichi: w['doubleRiichi'] == true,
+              ippatsu: w['ippatsu'] == true,
+              haitei: w['haitei'] == true,
+              houtei: w['houtei'] == true,
+              rinshan: w['rinshan'] == true,
+              chankan: w['chankan'] == true,
+              tenhou: w['tenhou'] == true,
+              chiihou: w['chiihou'] == true,
+            ),
+        ],
+        [
+          for (final s in (j['scores'] as List).cast<Map<String, Object?>>())
+            Score(
+              yaku: [
+                for (final y
+                    in (s['yaku'] as List).cast<Map<String, Object?>>())
+                  YakuHan(
+                    y['name'] as String,
+                    y['han'] as int,
+                    yaku: yakuByName[y['name']],
+                  ),
+              ],
+              han: s['han'] as int,
+              fu: s['fu'] as int,
+              fuItems: [
+                for (final f
+                    in (s['fuItems'] as List).cast<Map<String, Object?>>())
+                  FuItem(f['reason'] as String, f['fu'] as int),
+              ],
+              yakumanLevel: s['yakuman'] as int,
+              basePoints: s['base'] as int,
+              limit: s['limit'] as String? ?? '',
+            ),
+        ],
+        tilesFromJson(j['dora']),
+        tilesFromJson(j['ura']),
+        ints(j['deltas']),
+      );
+    case 'exhaustiveDraw':
+      return ExhaustiveDraw(
+        {
+          for (final e in (j['tenpai'] as Map<String, Object?>).entries)
+            int.parse(e.key): tilesFromJson(e.value),
+        },
+        ints(j['nagashi']),
+        ints(j['deltas']),
+      );
+  }
+  return null;
+}

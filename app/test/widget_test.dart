@@ -7,6 +7,11 @@ import 'package:jantaku_mahjong/settings.dart';
 import 'package:jantaku_mahjong/ui/table.dart';
 import 'package:material_ui/material_ui.dart';
 
+bool isNotDone(ProviderContainer c) {
+  final p = c.read(gameProvider)?.phase;
+  return p == Phase.playing || p == Phase.lobby;
+}
+
 void main() {
   testWidgets('menu shows in Italian and English', (tester) async {
     final c = ProviderContainer();
@@ -15,10 +20,10 @@ void main() {
     );
     c.read(settingsProvider.notifier).update((s) => s.copyWith(lang: Lang.it));
     await tester.pumpAndSettle();
-    expect(find.text('Nuova partita'), findsOneWidget);
+    expect(find.text('Gioca contro i bot'), findsOneWidget);
     c.read(settingsProvider.notifier).update((s) => s.copyWith(lang: Lang.en));
     await tester.pumpAndSettle();
-    expect(find.text('New game'), findsOneWidget);
+    expect(find.text('Play vs bots'), findsOneWidget);
   });
 
   for (final size in [const Size(1280, 800), const Size(800, 380)]) {
@@ -34,23 +39,21 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(container: c, child: const JantakuApp()),
       );
-      c.read(gameProvider.notifier).start(seed: 7, autoplay: true);
+      c.read(gameProvider.notifier).startSolo(seed: 7, autoplay: true);
+      await tester.pump();
       final nav = tester.state<NavigatorState>(find.byType(Navigator));
       nav.push(MaterialPageRoute<void>(builder: (_) => const TableScreen()));
       await tester.pumpAndSettle();
       for (var hand = 0; hand < 2; hand++) {
-        for (
-          var i = 0;
-          i < 2000 && c.read(gameProvider)!.phase == Phase.playing;
-          i++
-        ) {
+        for (var i = 0; i < 2000 && isNotDone(c); i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
+        await tester.pump();
         final snap = c.read(gameProvider)!;
         expect(snap.phase, isNot(Phase.playing));
         expect(snap.end, anyOf(isA<HandWon>(), isA<ExhaustiveDraw>()));
         expect(
-          find.textContaining(RegExp('wins|Exhaustive draw')),
+          find.textContaining(RegExp('wins|Exhaustive draw|Game over')),
           findsWidgets,
         );
         expect(tester.takeException(), isNull);
@@ -61,4 +64,29 @@ void main() {
       c.read(gameProvider.notifier).quit();
     });
   }
+
+  testWidgets('an unfinished solo game resumes where it was', (tester) async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: c, child: const JantakuApp()),
+    );
+    final game = c.read(gameProvider.notifier);
+    game.startSolo(seed: 3, autoplay: true);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    final before = c.read(gameProvider)!.view!.log.length;
+    expect(before, greaterThan(10));
+    await tester.pump(const Duration(seconds: 1));
+    expect(await GameController.hasSaved(), isTrue);
+    game.quit();
+    await game.resumeSaved();
+    await tester.pump();
+    await tester.pump();
+    final after = c.read(gameProvider)!.view!.log.length;
+    expect(after, greaterThanOrEqualTo(before - 8));
+    expect(c.read(gameProvider)!.seat, 0);
+    game.quit();
+  });
 }

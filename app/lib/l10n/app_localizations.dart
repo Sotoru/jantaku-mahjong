@@ -445,6 +445,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{wind} {n}'**
   String round(String wind, int n);
+
+  /// No description provided for @solo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play vs bots'**
+  String get solo;
+
+  /// No description provided for @hostGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Host a LAN game'**
+  String get hostGame;
+
+  /// No description provided for @joinGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a LAN game'**
+  String get joinGame;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @roomCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Room code (optional, 4 digits)'**
+  String get roomCode;
+
+  /// No description provided for @turnTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn timer'**
+  String get turnTimer;
+
+  /// No description provided for @timerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get timerOff;
+
+  /// No description provided for @seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} s'**
+  String seconds(int n);
+
+  /// No description provided for @openRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the room'**
+  String get openRoom;
+
+  /// No description provided for @lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get lobby;
+
+  /// No description provided for @startGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Start (empty seats get bots)'**
+  String get startGame;
+
+  /// No description provided for @seatBot.
+  ///
+  /// In en, this message translates to:
+  /// **'bot'**
+  String get seatBot;
+
+  /// No description provided for @seatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty — a bot will play'**
+  String get seatEmpty;
+
+  /// No description provided for @spectators.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectators: {n}'**
+  String spectators(int n);
+
+  /// No description provided for @joinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the same Wi-Fi: open the app and pick this room, or scan the QR code / open the address in a browser.'**
+  String get joinHint;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}'**
+  String codeLabel(String code);
+
+  /// No description provided for @roomsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms on this network'**
+  String get roomsFound;
+
+  /// No description provided for @noRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for rooms… none yet.'**
+  String get noRooms;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Host address (e.g. 192.168.1.20)'**
+  String get address;
+
+  /// No description provided for @connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// No description provided for @spectate.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch as spectator'**
+  String get spectate;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connecting;
+
+  /// No description provided for @cannotConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the host.'**
+  String get cannotConnect;
+
+  /// No description provided for @rejectCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong room code.'**
+  String get rejectCode;
+
+  /// No description provided for @rejectFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The room is full.'**
+  String get rejectFull;
+
+  /// No description provided for @rejectProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Different app version: update both devices.'**
+  String get rejectProtocol;
+
+  /// No description provided for @rejectToken.
+  ///
+  /// In en, this message translates to:
+  /// **'That seat is no longer available.'**
+  String get rejectToken;
+
+  /// No description provided for @disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost.'**
+  String get disconnected;
+
+  /// No description provided for @rejoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get rejoin;
+
+  /// No description provided for @waitingHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the host to start…'**
+  String get waitingHost;
+
+  /// No description provided for @waitingOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the others…'**
+  String get waitingOthers;
+
+  /// No description provided for @hostOnlyNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting needs the app (iOS, Android, macOS, Windows, Linux); the browser can join.'**
+  String get hostOnlyNative;
+
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chat;
+
+  /// No description provided for @you2.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get you2;
+
+  /// No description provided for @resumeGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume game'**
+  String get resumeGame;
 }
 
 class _AppLocalizationsDelegate

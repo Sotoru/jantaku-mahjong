@@ -201,4 +201,118 @@ class AppLocalizationsIt extends AppLocalizations {
   String round(String wind, int n) {
     return '$wind $n';
   }
+
+  @override
+  String get solo => 'Gioca contro i bot';
+
+  @override
+  String get hostGame => 'Crea una partita in LAN';
+
+  @override
+  String get joinGame => 'Entra in una partita in LAN';
+
+  @override
+  String get yourName => 'Il tuo nome';
+
+  @override
+  String get roomCode => 'Codice stanza (facoltativo, 4 cifre)';
+
+  @override
+  String get turnTimer => 'Timer per turno';
+
+  @override
+  String get timerOff => 'Spento';
+
+  @override
+  String seconds(int n) {
+    return '$n s';
+  }
+
+  @override
+  String get openRoom => 'Apri la stanza';
+
+  @override
+  String get lobby => 'Stanza';
+
+  @override
+  String get startGame => 'Inizia (i posti vuoti vanno ai bot)';
+
+  @override
+  String get seatBot => 'bot';
+
+  @override
+  String get seatEmpty => 'libero: giocherà un bot';
+
+  @override
+  String spectators(int n) {
+    return 'Spettatori: $n';
+  }
+
+  @override
+  String get joinHint =>
+      'Sulla stessa Wi-Fi: apri l\'app e scegli questa stanza, oppure inquadra il QR o apri l\'indirizzo nel browser.';
+
+  @override
+  String codeLabel(String code) {
+    return 'Codice: $code';
+  }
+
+  @override
+  String get roomsFound => 'Stanze in questa rete';
+
+  @override
+  String get noRooms => 'Cerco stanze… nessuna per ora.';
+
+  @override
+  String get address => 'Indirizzo dell\'host (es. 192.168.1.20)';
+
+  @override
+  String get connect => 'Connetti';
+
+  @override
+  String get spectate => 'Guarda come spettatore';
+
+  @override
+  String get connecting => 'Connessione…';
+
+  @override
+  String get cannotConnect => 'Impossibile raggiungere l\'host.';
+
+  @override
+  String get rejectCode => 'Codice stanza sbagliato.';
+
+  @override
+  String get rejectFull => 'La stanza è piena.';
+
+  @override
+  String get rejectProtocol =>
+      'Versioni dell\'app diverse: aggiorna entrambi i dispositivi.';
+
+  @override
+  String get rejectToken => 'Quel posto non è più disponibile.';
+
+  @override
+  String get disconnected => 'Connessione persa.';
+
+  @override
+  String get rejoin => 'Riconnetti';
+
+  @override
+  String get waitingHost => 'In attesa che l\'host inizi…';
+
+  @override
+  String get waitingOthers => 'In attesa degli altri…';
+
+  @override
+  String get hostOnlyNative =>
+      'Per ospitare serve l\'app (iOS, Android, macOS, Windows, Linux); dal browser si può entrare.';
+
+  @override
+  String get chat => 'Messaggio';
+
+  @override
+  String get you2 => 'tu';
+
+  @override
+  String get resumeGame => 'Riprendi partita';
 }
