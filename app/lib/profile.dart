@@ -1,12 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jantaku_ai/jantaku_ai.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Progress through Academy, Puzzle and Campaign.
-// ponytail: one JSON blob in shared_preferences; moves to SQLite with stats
-// and replays in phase 9.
+import 'data/store.dart';
+
+/// Progress through Academy, Puzzle and Campaign, kept as one document in
+/// the database so export and sync can merge it as a whole.
 class Profile {
   const Profile({
     this.lessons = const {},
@@ -55,25 +53,23 @@ class Profile {
 }
 
 class ProfileController extends Notifier<Profile> {
-  static final _prefs = SharedPreferencesAsync();
-  static const _key = 'profile';
-
   @override
   Profile build() {
-    _load();
+    reload();
     return const Profile();
   }
 
-  Future<void> _load() async {
-    final raw = await _prefs.getString(_key);
-    if (raw != null) {
-      state = Profile.fromJson(jsonDecode(raw) as Map<String, Object?>);
-    }
+  /// Reads the stored progress again (at start, after an import or a sync).
+  Future<void> reload() async {
+    final store = ref.read(storeProvider);
+    await store.migrateFromPrefs();
+    final j = await store.doc('profile');
+    if (j != null) state = Profile.fromJson(j);
   }
 
   void _set(Profile p) {
     state = p;
-    _prefs.setString(_key, jsonEncode(p.toJson()));
+    ref.read(storeProvider).putDoc('profile', p.toJson());
   }
 
   void lessonDone(String id) => _set(

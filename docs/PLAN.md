@@ -55,7 +55,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 6 | Host migration ✅ |
 | 7 | Tutor e partita guidata ✅ |
 | 8 | Contenuti: Accademia, Campagna, Puzzle, glossario ✅ |
-| 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN |
+| 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN ✅ |
 | 10 | Audio e rifinitura → v1.0 |
 
 Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
@@ -232,3 +232,29 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - i puzzle di punteggio usano solo mani chiuse vinte di ron, senza tsumo, honba e mani aperte;
   - i puzzle di difesa insegnano solo il genbutsu; suji e kabe sono spiegati nell'Accademia ma non hanno ancora esercizi propri;
   - i progressi non si esportano finché non arriva la fase 9.
+
+## Fase 9: note di implementazione
+- **Database** (`app/lib/data/db.dart`, drift): tre tabelle.
+  - `games`: una riga per partita giocata da questo dispositivo (spettatori esclusi). Contiene modalità, durata, livello dei bot, grado della campagna, il posto e i nomi, i punteggi finali e il piazzamento. L'`uid` è casuale, quindi la stessa partita arrivata da un altro dispositivo non si conta due volte. `owner` è l'id del giocatore, così le statistiche restano per persona anche dopo un sync con il telefono di qualcun altro.
+  - `hands`: una riga per mano finita, con risultato visto dal proprio posto (tsumo, ron, ron concesso, vince un altro, pareggio), punti, riichi/mano aperta/tenpai, han, fu e yaku. Ci sono anche il log degli eventi per il replay e le decisioni del giocatore (eventi visti, mosse legali, mossa scelta). La chiave della mano è vento·mazziere·honba, quindi resta la stessa dopo una ripresa o una host migration.
+  - `kv`: documenti JSON per i progressi (Accademia, Puzzle, Campagna) e le impostazioni.
+- **Dove sta**: un file SQLite sulle app native; sul web IndexedDB/OPFS tramite `sqlite3.wasm` e `drift_worker.js`, presi dalla release `drift-2.36.0` e messi in `app/web/`. Al primo avvio i progressi della fase 8 passano da `shared_preferences` al database. Le impostazioni ora sono salvate anche loro, per dispositivo.
+- **Registrazione** (`app/lib/data/record.dart`): il controller scrive la partita appena ha il posto e la aggiorna alla fine. Ogni mano si scrive una volta sola, quando finisce. In solo e da host il log è completo (tutte le mani, il seme), da ospite è quello che il giocatore ha visto. L'uid della partita viaggia nel salvataggio, quindi "Riprendi partita" continua la stessa voce. Un ospite che diventa host per migrazione resta sulla stessa voce.
+- **Statistiche**: piazzamento medio e distribuzione, mani vinte, tsumo, ron concessi, riichi, mani aperte, tenpai a muro finito, vincita e perdita media, voti del tutor accumulati, gli yaku usati più spesso. Si filtrano per modalità e per giocatore.
+- **Storico e replay**: la lista delle partite (si possono eliminare), le mani di ogni partita, e il replay passo per passo con cursore, frecce della tastiera e salto da una decisione all'altra.
+  - A ogni decisione registrata il tutor rivede la mossa dal punto di vista di quel momento, anche se in partita gli aiuti erano spenti.
+  - Con il log completo si possono scoprire tutte le mani.
+- **Export/import**: un file JSON con formato e versione, che contiene tutto.
+  - L'import unisce: una partita già presente non si duplica, una partita finita sostituisce la sua copia non finita.
+  - Si sceglie se i dati sono "miei" o "di un'altra persona". Se sono miei, le partite diventano dell'utente, i progressi si uniscono (lezioni in unione, contatori dei puzzle al massimo, grado migliore per tappa) e arrivano le impostazioni. Se sono di un'altra persona, entrano solo le sue partite, con il suo nome.
+  - Si salva e si apre con `file_picker` (sul web diventa un download). Su macOS serve l'entitlement `files.user-selected.read-write`.
+- **Sync in LAN** (`app/lib/data/sync.dart`, `app/lib/net/sync_server*.dart`):
+  - Un dispositivo nativo aspetta sulla porta 47211, si annuncia via mDNS come `_jantaku-sync._tcp` e mostra un codice di 6 cifre. L'altro lo trova in lista o tramite indirizzo e scrive il codice.
+  - I due si mandano tutto e ciascuno importa con le stesse regole dell'import.
+  - Il browser può solo collegarsi.
+  - Con un codice sbagliato non passa nulla.
+- **Test**: una partita solo registrata mano per mano con il tutor che la rivede; export e import due volte senza duplicati, con unione dei progressi; dati di un'altra persona tenuti separati; sync su collegamento in memoria e su WebSocket vero; codice sbagliato; migrazione dei vecchi progressi; impostazioni con valori sconosciuti; le schermate (statistiche, storico, replay, backup); la host migration che lascia una sola voce nello storico del telefono.
+- **Limiti noti**:
+  - il sync è manuale (un dispositivo aspetta, l'altro si collega): non parte da solo durante una partita in LAN;
+  - il replay mostra le mani in lista, non sul tavolo grafico della partita;
+  - lo schema è alla versione 1: le migrazioni drift arriveranno con il primo cambio.

@@ -33,6 +33,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_jantaku._tcp</string>
+		<string>_jantaku-sync._tcp</string>
 	</array>
 </dict>
 </plist>

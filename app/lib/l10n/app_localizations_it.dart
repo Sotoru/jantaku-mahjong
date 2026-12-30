@@ -642,4 +642,182 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get forward => 'Avanti';
+
+  @override
+  String get data => 'Profilo e dati';
+
+  @override
+  String get stats => 'Statistiche';
+
+  @override
+  String get history => 'Storico';
+
+  @override
+  String get backupSync => 'Backup e sync';
+
+  @override
+  String get modeSolo => 'Da solo';
+
+  @override
+  String get modeHost => 'LAN (host)';
+
+  @override
+  String get modeGuest => 'LAN (ospite)';
+
+  @override
+  String get allModes => 'Tutte le modalità';
+
+  @override
+  String get noGames =>
+      'Ancora nessuna partita registrata. Ogni partita che giochi viene salvata qui.';
+
+  @override
+  String get gamesPlayed => 'Partite concluse';
+
+  @override
+  String get avgRank => 'Piazzamento medio';
+
+  @override
+  String get rankSpread => '1° / 2° / 3° / 4°';
+
+  @override
+  String get handsPlayed => 'Mani giocate';
+
+  @override
+  String get winRate => 'Mani vinte (agari)';
+
+  @override
+  String get tsumoShare => 'Vinte di tsumo';
+
+  @override
+  String get dealInRate => 'Ron concessi (houjuu)';
+
+  @override
+  String get riichiRate => 'Mani con riichi';
+
+  @override
+  String get openRate => 'Mani aperte (furo)';
+
+  @override
+  String get drawTenpai => 'Tenpai a muro finito';
+
+  @override
+  String get avgWin => 'Vincita media';
+
+  @override
+  String get avgDealIn => 'Perdita media su ron';
+
+  @override
+  String get topYaku => 'Gli yaku con cui vinci';
+
+  @override
+  String get unfinished => 'non finita';
+
+  @override
+  String get deleteGame => 'Eliminare questa partita?';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get resultDealIn => 'Ron concesso';
+
+  @override
+  String get resultOtherWin => 'Ha vinto un altro';
+
+  @override
+  String get showAllHands => 'Tutte le mani';
+
+  @override
+  String get stepBack => 'Indietro';
+
+  @override
+  String get stepForward => 'Avanti';
+
+  @override
+  String get prevDecision => 'Decisione precedente';
+
+  @override
+  String get nextDecision => 'Decisione successiva';
+
+  @override
+  String get dataMine => 'Miei';
+
+  @override
+  String get dataTheirs => 'Di un\'altra persona';
+
+  @override
+  String get dataMineHint =>
+      'L\'altro dispositivo o il file sono tuoi: partite, progressi e impostazioni vengono uniti.';
+
+  @override
+  String get dataTheirsHint =>
+      'L\'altro dispositivo è di un\'altra persona: le sue partite arrivano col suo nome, i tuoi progressi restano tuoi.';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupHint =>
+      'Tutto in un file JSON: partite, replay, progressi e impostazioni. L\'importazione unisce, non si perde nulla.';
+
+  @override
+  String get exportData => 'Esporta';
+
+  @override
+  String get importData => 'Importa';
+
+  @override
+  String get exported => 'Salvato.';
+
+  @override
+  String imported(int n) {
+    return 'Importate $n partite nuove.';
+  }
+
+  @override
+  String fileError(String error) {
+    return 'Impossibile leggere il file: $error';
+  }
+
+  @override
+  String get syncLan => 'Sync in LAN';
+
+  @override
+  String get syncHint =>
+      'Alla fine i due dispositivi hanno lo stesso storico. Uno aspetta e mostra un codice, l\'altro si collega con quel codice.';
+
+  @override
+  String get syncWait => 'Aspetta l\'altro dispositivo';
+
+  @override
+  String get syncShowCode => 'Scrivi questo codice sull\'altro dispositivo:';
+
+  @override
+  String get syncCodeLabel => 'Codice dell\'altro dispositivo';
+
+  @override
+  String get syncAddress => 'Indirizzo (se non compare)';
+
+  @override
+  String get syncConnect => 'Collegati';
+
+  @override
+  String syncDone(int n) {
+    return 'Sincronizzato: $n partite nuove.';
+  }
+
+  @override
+  String get syncWrongCode => 'Codice sbagliato.';
+
+  @override
+  String get syncLost => 'L\'altro dispositivo non risponde.';
+
+  @override
+  String get syncWebHint =>
+      'Dal browser puoi solo collegarti a un dispositivo che aspetta.';
+
+  @override
+  String get webStorageHint =>
+      'Nel browser i dati stanno nella memoria di questo sito: cancellando i dati del sito spariscono. Esporta un backup ogni tanto.';
 }

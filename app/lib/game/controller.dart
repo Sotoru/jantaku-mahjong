@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../net/host_server.dart';
 import '../net/ws_link.dart';
 import '../content/campaign.dart';
+import '../data/record.dart';
+import '../data/store.dart';
 import '../profile.dart';
 import '../settings.dart';
 import 'bot_runner.dart';
@@ -112,6 +114,7 @@ class GameController extends Notifier<GameSnapshot?> {
     role = Role.solo;
     this.stage = stage;
     _stageRecorded = false;
+    _newRecorder();
     final st = stage == null ? null : campaign[stage];
     final r = room = HostRoom(
       _config(level: st?.level, length: st?.length),
@@ -146,6 +149,7 @@ class GameController extends Notifier<GameSnapshot?> {
     role = Role.values.byName(j['role'] as String);
     stage = j['stage'] as int?;
     _stageRecorded = false;
+    _newRecorder(uid: j['uid'] as String?);
     final r = room = HostRoom.restore(
       j['room'] as Map<String, Object?>,
       runBot: runBot,
@@ -181,6 +185,7 @@ class GameController extends Notifier<GameSnapshot?> {
           'name': r.seats[c.seat!].name,
           'token': c.token,
           'stage': ?stage,
+          'uid': _recorder?.uid,
           'room': r.save(),
         }),
       );
@@ -191,6 +196,7 @@ class GameController extends Notifier<GameSnapshot?> {
   Future<void> host({String? code, int? turnSeconds, String? name}) async {
     _teardown();
     role = Role.host;
+    _newRecorder();
     room = HostRoom(
       _config(code: code, turnSeconds: turnSeconds),
       runBot: runBot,
@@ -209,6 +215,7 @@ class GameController extends Notifier<GameSnapshot?> {
   }) async {
     _teardown();
     role = Role.guest;
+    if (!spectate) _newRecorder();
     _name = name;
     _reach = spectate ? null : await HostServer.reach();
     final link = await WsLink.connect(uri);
@@ -300,12 +307,19 @@ class GameController extends Notifier<GameSnapshot?> {
 
   /// This player's command; ignored unless legal right now.
   void act(Command c) {
+    final cl = _client;
+    if (cl == null || !cl.legal.contains(c)) return;
     final a = _advice;
-    if (a != null && _client?.legal.contains(c) == true) {
-      _verdicts.add(_tutor.judge(a, c));
-    }
-    _client?.act(c);
+    if (a != null) _verdicts.add(_tutor.judge(a, c));
+    _recorder?.decided(cl.view!, cl.legal, c);
+    cl.act(c);
   }
+
+  /// Writes this game to the history as it goes.
+  Recorder? _recorder;
+
+  void _newRecorder({String? uid}) =>
+      _recorder = Recorder(ref.read(storeProvider), uid: uid);
 
   /// Done with the hand-end screen.
   void next() => _client?.ready();
@@ -328,6 +342,7 @@ class GameController extends Notifier<GameSnapshot?> {
     server = null;
     room = null;
     _autoplay = null;
+    _recorder = null;
     _advice = null;
     _advisedFor = const [];
     _verdicts.clear();
@@ -363,6 +378,7 @@ class GameController extends Notifier<GameSnapshot?> {
       _advisedFor = c.legal;
       _advice = _tutor.advise(v, c.legal);
     }
+    _record(c, phase);
     state = GameSnapshot(
       client: c,
       phase: phase,
@@ -394,6 +410,34 @@ class GameController extends Notifier<GameSnapshot?> {
       });
     }
     _autoDiscardInRiichi(c);
+  }
+
+  void _record(RoomClient c, Phase phase) {
+    final rec = _recorder;
+    final v = c.view;
+    if (rec == null || v == null || c.seat == null || c.seat! < 0) return;
+    final s = ref.read(settingsProvider);
+    final st = stage == null ? null : campaign[stage!];
+    rec.game(
+      mode: stage != null
+          ? 'campaign'
+          : role == Role.solo
+          ? 'solo'
+          : role.name,
+      seat: c.seat!,
+      names: [for (final p in c.players) p.name],
+      length: (st?.length ?? s.length).name,
+      botLevel: (room?.config.botLevel ?? st?.level ?? s.level).name,
+      stage: stage,
+      finalScores: phase == Phase.gameOver ? c.finalScores : null,
+    );
+    if (v.ended) {
+      rec.hand(
+        v,
+        fullLog: role == Role.guest ? null : room?.fullHandLog,
+        verdicts: _verdicts,
+      );
+    }
   }
 
   /// In riichi with nothing to decide, the drawn tile goes by itself.

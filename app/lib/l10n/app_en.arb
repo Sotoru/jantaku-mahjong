@@ -456,5 +456,81 @@
     }
   },
   "learn": "Learn",
-  "forward": "Next"
+  "forward": "Next",
+  "data": "Profile and data",
+  "stats": "Stats",
+  "history": "History",
+  "backupSync": "Backup & sync",
+  "modeSolo": "Solo",
+  "modeHost": "LAN (host)",
+  "modeGuest": "LAN (guest)",
+  "allModes": "All modes",
+  "noGames": "No games recorded yet. Every game you play is saved here.",
+  "gamesPlayed": "Games finished",
+  "avgRank": "Average placement",
+  "rankSpread": "1st / 2nd / 3rd / 4th",
+  "handsPlayed": "Hands played",
+  "winRate": "Win rate (agari)",
+  "tsumoShare": "Won by tsumo",
+  "dealInRate": "Deal-in rate (houjuu)",
+  "riichiRate": "Riichi rate",
+  "openRate": "Open hand rate (furo)",
+  "drawTenpai": "Tenpai at exhaustive draw",
+  "avgWin": "Average win",
+  "avgDealIn": "Average deal-in",
+  "topYaku": "Yaku you win with",
+  "unfinished": "unfinished",
+  "deleteGame": "Delete this game?",
+  "ok": "OK",
+  "resultDealIn": "Dealt in",
+  "resultOtherWin": "Someone else won",
+  "showAllHands": "All hands",
+  "stepBack": "Back",
+  "stepForward": "Forward",
+  "prevDecision": "Previous decision",
+  "nextDecision": "Next decision",
+  "dataMine": "Mine",
+  "dataTheirs": "Someone else's",
+  "dataMineHint": "The other device or the file is yours: games, progress and settings are merged.",
+  "dataTheirsHint": "The other device belongs to someone else: their games come in under their name, your progress stays yours.",
+  "backup": "Backup",
+  "backupHint": "Everything in one JSON file: games, replays, progress and settings. Importing merges, nothing is lost.",
+  "exportData": "Export",
+  "importData": "Import",
+  "exported": "Saved.",
+  "imported": "Imported: {n} new games.",
+  "@imported": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fileError": "Could not read the file: {error}",
+  "@fileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncLan": "Sync on the LAN",
+  "syncHint": "Both devices end up with the same history. One waits and shows a code, the other connects with it.",
+  "syncWait": "Wait for the other device",
+  "syncShowCode": "Type this code on the other device:",
+  "syncCodeLabel": "Code from the other device",
+  "syncAddress": "Address (if not listed)",
+  "syncConnect": "Connect",
+  "syncDone": "Synced: {n} new games.",
+  "@syncDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syncWrongCode": "Wrong code.",
+  "syncLost": "The other device could not be reached.",
+  "syncWebHint": "In the browser you can only connect to a device that is waiting.",
+  "webStorageHint": "In the browser, data lives in this site's storage: clearing site data deletes it. Export a backup now and then."
 }

@@ -640,4 +640,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forward => 'Next';
+
+  @override
+  String get data => 'Profile and data';
+
+  @override
+  String get stats => 'Stats';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get backupSync => 'Backup & sync';
+
+  @override
+  String get modeSolo => 'Solo';
+
+  @override
+  String get modeHost => 'LAN (host)';
+
+  @override
+  String get modeGuest => 'LAN (guest)';
+
+  @override
+  String get allModes => 'All modes';
+
+  @override
+  String get noGames =>
+      'No games recorded yet. Every game you play is saved here.';
+
+  @override
+  String get gamesPlayed => 'Games finished';
+
+  @override
+  String get avgRank => 'Average placement';
+
+  @override
+  String get rankSpread => '1st / 2nd / 3rd / 4th';
+
+  @override
+  String get handsPlayed => 'Hands played';
+
+  @override
+  String get winRate => 'Win rate (agari)';
+
+  @override
+  String get tsumoShare => 'Won by tsumo';
+
+  @override
+  String get dealInRate => 'Deal-in rate (houjuu)';
+
+  @override
+  String get riichiRate => 'Riichi rate';
+
+  @override
+  String get openRate => 'Open hand rate (furo)';
+
+  @override
+  String get drawTenpai => 'Tenpai at exhaustive draw';
+
+  @override
+  String get avgWin => 'Average win';
+
+  @override
+  String get avgDealIn => 'Average deal-in';
+
+  @override
+  String get topYaku => 'Yaku you win with';
+
+  @override
+  String get unfinished => 'unfinished';
+
+  @override
+  String get deleteGame => 'Delete this game?';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get resultDealIn => 'Dealt in';
+
+  @override
+  String get resultOtherWin => 'Someone else won';
+
+  @override
+  String get showAllHands => 'All hands';
+
+  @override
+  String get stepBack => 'Back';
+
+  @override
+  String get stepForward => 'Forward';
+
+  @override
+  String get prevDecision => 'Previous decision';
+
+  @override
+  String get nextDecision => 'Next decision';
+
+  @override
+  String get dataMine => 'Mine';
+
+  @override
+  String get dataTheirs => 'Someone else\'s';
+
+  @override
+  String get dataMineHint =>
+      'The other device or the file is yours: games, progress and settings are merged.';
+
+  @override
+  String get dataTheirsHint =>
+      'The other device belongs to someone else: their games come in under their name, your progress stays yours.';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupHint =>
+      'Everything in one JSON file: games, replays, progress and settings. Importing merges, nothing is lost.';
+
+  @override
+  String get exportData => 'Export';
+
+  @override
+  String get importData => 'Import';
+
+  @override
+  String get exported => 'Saved.';
+
+  @override
+  String imported(int n) {
+    return 'Imported: $n new games.';
+  }
+
+  @override
+  String fileError(String error) {
+    return 'Could not read the file: $error';
+  }
+
+  @override
+  String get syncLan => 'Sync on the LAN';
+
+  @override
+  String get syncHint =>
+      'Both devices end up with the same history. One waits and shows a code, the other connects with it.';
+
+  @override
+  String get syncWait => 'Wait for the other device';
+
+  @override
+  String get syncShowCode => 'Type this code on the other device:';
+
+  @override
+  String get syncCodeLabel => 'Code from the other device';
+
+  @override
+  String get syncAddress => 'Address (if not listed)';
+
+  @override
+  String get syncConnect => 'Connect';
+
+  @override
+  String syncDone(int n) {
+    return 'Synced: $n new games.';
+  }
+
+  @override
+  String get syncWrongCode => 'Wrong code.';
+
+  @override
+  String get syncLost => 'The other device could not be reached.';
+
+  @override
+  String get syncWebHint =>
+      'In the browser you can only connect to a device that is waiting.';
+
+  @override
+  String get webStorageHint =>
+      'In the browser, data lives in this site\'s storage: clearing site data deletes it. Export a backup now and then.';
 }

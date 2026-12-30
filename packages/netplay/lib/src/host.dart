@@ -654,6 +654,15 @@ class HostRoom {
     }
   }
 
+  /// The current hand with nothing hidden, for a solo player's replay.
+  List<Map<String, Object?>> get fullHandLog => [
+    for (final e in _k?.events ?? const <Event>[]) e.toJson(),
+  ];
+
+  /// Every command of the current hand, in order.
+  List<Map<String, Object?>> get handCommands =>
+      _history.isEmpty ? const [] : [..._history.last];
+
   /// Everything needed to resume: config, seed, seats and every command.
   Map<String, Object?> save() => {
     'v': 1,

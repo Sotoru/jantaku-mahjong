@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jantaku_ai/jantaku_ai.dart';
 import 'package:jantaku_engine/jantaku_engine.dart';
 
+import 'data/store.dart';
+
 enum Lang { system, it, en }
 
 /// Tutor help: none; coach (hand status, verdict on each move, advice on
@@ -17,7 +19,7 @@ enum BotSpeed {
   final Duration delay;
 }
 
-/// In-memory for now; persisted with the profile in phase 9.
+/// Stored in the database; each device keeps its own.
 class Settings {
   const Settings({
     this.lang = Lang.system,
@@ -36,6 +38,33 @@ class Settings {
   final BotSpeed speed;
   final bool reduceMotion;
   final Assist assist;
+
+  Map<String, Object?> toJson() => {
+    'lang': lang.name,
+    'kanji': kanji,
+    'level': level.name,
+    'length': length.name,
+    'speed': speed.name,
+    'reduceMotion': reduceMotion,
+    'assist': assist.name,
+  };
+
+  /// Unknown or missing values fall back to the defaults, so older or newer
+  /// files still load.
+  factory Settings.fromJson(Map<String, Object?> j) {
+    T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>
+        values.asNameMap()[name] ?? fallback;
+    const d = Settings();
+    return Settings(
+      lang: pick(Lang.values, j['lang'], d.lang),
+      kanji: j['kanji'] as bool? ?? d.kanji,
+      level: pick(BotLevel.values, j['level'], d.level),
+      length: pick(GameLength.values, j['length'], d.length),
+      speed: pick(BotSpeed.values, j['speed'], d.speed),
+      reduceMotion: j['reduceMotion'] as bool? ?? d.reduceMotion,
+      assist: pick(Assist.values, j['assist'], d.assist),
+    );
+  }
 
   Settings copyWith({
     Lang? lang,
@@ -57,10 +86,25 @@ class Settings {
 }
 
 class SettingsController extends Notifier<Settings> {
-  @override
-  Settings build() => const Settings();
+  bool _touched = false;
 
-  void update(Settings Function(Settings) f) => state = f(state);
+  @override
+  Settings build() {
+    reload();
+    return const Settings();
+  }
+
+  Future<void> reload() async {
+    final j = await ref.read(storeProvider).doc('settings');
+    // A change made while loading wins over the stored value.
+    if (j != null && !_touched) state = Settings.fromJson(j);
+  }
+
+  void update(Settings Function(Settings) f) {
+    _touched = true;
+    state = f(state);
+    ref.read(storeProvider).putDoc('settings', state.toJson());
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsController, Settings>(

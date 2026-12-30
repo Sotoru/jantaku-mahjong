@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jantaku_ai/jantaku_ai.dart';
+import 'package:jantaku_mahjong/data/store.dart';
 import 'package:jantaku_mahjong/game/controller.dart';
 import 'package:jantaku_mahjong/net/host_server.dart';
 import 'package:jantaku_mahjong/settings.dart';
@@ -70,8 +71,10 @@ void main() {
 
       // The host frees its port first, so the guest can listen on it.
       mac.read(gameProvider.notifier).quit();
-      await until(() => guest.role == Role.host, seconds: 30);
-      expect(guest.server, isNotNull);
+      await until(
+        () => guest.role == Role.host && guest.server != null,
+        seconds: 30,
+      );
       await until(() => (phone.read(gameProvider)?.view?.log.length ?? 0) > 0);
       final snap = phone.read(gameProvider)!;
       expect(snap.seat, 1);
@@ -82,6 +85,20 @@ void main() {
         () => phone.read(gameProvider)!.view!.log.length > seen + 8,
         seconds: 60,
       );
+      // The phone kept one history entry for the whole game, migration or
+      // not, with its own seat.
+      final store = phone.read(storeProvider);
+      final end = DateTime.now().add(const Duration(seconds: 90));
+      var hands = <HandRow>[];
+      while (hands.isEmpty && DateTime.now().isBefore(end)) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        final g = await store.games();
+        if (g.isNotEmpty) hands = await store.handsOf(g.single.uid);
+      }
+      final games = await store.games();
+      expect(games, hasLength(1));
+      expect(games.single.seat, 1);
+      expect(hands, isNotEmpty);
       guest.quit();
     },
     skip: !HostServer.supported,

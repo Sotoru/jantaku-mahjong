@@ -7,6 +7,7 @@ import '../game/controller.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import '../profile.dart';
+import 'data.dart';
 import 'labels.dart';
 import 'learn.dart';
 import 'lan.dart';
@@ -114,6 +115,12 @@ class MenuScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.query_stats),
+                label: Text(l.data),
+                onPressed: () => _push(context, const DataScreen()),
               ),
               const SizedBox(height: 16),
               OutlinedButton.icon(

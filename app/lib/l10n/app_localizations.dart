@@ -1183,6 +1183,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get forward;
+
+  /// No description provided for @data.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and data'**
+  String get data;
+
+  /// No description provided for @stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get stats;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @backupSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & sync'**
+  String get backupSync;
+
+  /// No description provided for @modeSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get modeSolo;
+
+  /// No description provided for @modeHost.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN (host)'**
+  String get modeHost;
+
+  /// No description provided for @modeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN (guest)'**
+  String get modeGuest;
+
+  /// No description provided for @allModes.
+  ///
+  /// In en, this message translates to:
+  /// **'All modes'**
+  String get allModes;
+
+  /// No description provided for @noGames.
+  ///
+  /// In en, this message translates to:
+  /// **'No games recorded yet. Every game you play is saved here.'**
+  String get noGames;
+
+  /// No description provided for @gamesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Games finished'**
+  String get gamesPlayed;
+
+  /// No description provided for @avgRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Average placement'**
+  String get avgRank;
+
+  /// No description provided for @rankSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'1st / 2nd / 3rd / 4th'**
+  String get rankSpread;
+
+  /// No description provided for @handsPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands played'**
+  String get handsPlayed;
+
+  /// No description provided for @winRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Win rate (agari)'**
+  String get winRate;
+
+  /// No description provided for @tsumoShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Won by tsumo'**
+  String get tsumoShare;
+
+  /// No description provided for @dealInRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal-in rate (houjuu)'**
+  String get dealInRate;
+
+  /// No description provided for @riichiRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Riichi rate'**
+  String get riichiRate;
+
+  /// No description provided for @openRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Open hand rate (furo)'**
+  String get openRate;
+
+  /// No description provided for @drawTenpai.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenpai at exhaustive draw'**
+  String get drawTenpai;
+
+  /// No description provided for @avgWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Average win'**
+  String get avgWin;
+
+  /// No description provided for @avgDealIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Average deal-in'**
+  String get avgDealIn;
+
+  /// No description provided for @topYaku.
+  ///
+  /// In en, this message translates to:
+  /// **'Yaku you win with'**
+  String get topYaku;
+
+  /// No description provided for @unfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'unfinished'**
+  String get unfinished;
+
+  /// No description provided for @deleteGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this game?'**
+  String get deleteGame;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @resultDealIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealt in'**
+  String get resultDealIn;
+
+  /// No description provided for @resultOtherWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else won'**
+  String get resultOtherWin;
+
+  /// No description provided for @showAllHands.
+  ///
+  /// In en, this message translates to:
+  /// **'All hands'**
+  String get showAllHands;
+
+  /// No description provided for @stepBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get stepBack;
+
+  /// No description provided for @stepForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get stepForward;
+
+  /// No description provided for @prevDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous decision'**
+  String get prevDecision;
+
+  /// No description provided for @nextDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Next decision'**
+  String get nextDecision;
+
+  /// No description provided for @dataMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get dataMine;
+
+  /// No description provided for @dataTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else\'s'**
+  String get dataTheirs;
+
+  /// No description provided for @dataMineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device or the file is yours: games, progress and settings are merged.'**
+  String get dataMineHint;
+
+  /// No description provided for @dataTheirsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device belongs to someone else: their games come in under their name, your progress stays yours.'**
+  String get dataTheirsHint;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @backupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in one JSON file: games, replays, progress and settings. Importing merges, nothing is lost.'**
+  String get backupHint;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportData;
+
+  /// No description provided for @importData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importData;
+
+  /// No description provided for @exported.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get exported;
+
+  /// No description provided for @imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {n} new games.'**
+  String imported(int n);
+
+  /// No description provided for @fileError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the file: {error}'**
+  String fileError(String error);
+
+  /// No description provided for @syncLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync on the LAN'**
+  String get syncLan;
+
+  /// No description provided for @syncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both devices end up with the same history. One waits and shows a code, the other connects with it.'**
+  String get syncHint;
+
+  /// No description provided for @syncWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the other device'**
+  String get syncWait;
+
+  /// No description provided for @syncShowCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Type this code on the other device:'**
+  String get syncShowCode;
+
+  /// No description provided for @syncCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the other device'**
+  String get syncCodeLabel;
+
+  /// No description provided for @syncAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (if not listed)'**
+  String get syncAddress;
+
+  /// No description provided for @syncConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get syncConnect;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced: {n} new games.'**
+  String syncDone(int n);
+
+  /// No description provided for @syncWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong code.'**
+  String get syncWrongCode;
+
+  /// No description provided for @syncLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device could not be reached.'**
+  String get syncLost;
+
+  /// No description provided for @syncWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In the browser you can only connect to a device that is waiting.'**
+  String get syncWebHint;
+
+  /// No description provided for @webStorageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In the browser, data lives in this site\'s storage: clearing site data deletes it. Export a backup now and then.'**
+  String get webStorageHint;
 }
 
 class _AppLocalizationsDelegate
