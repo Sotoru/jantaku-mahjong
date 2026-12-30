@@ -22,16 +22,16 @@ void main() {
       addTearDown(tester.view.reset);
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      c.read(settingsProvider.notifier).update(
-        (s) => s.copyWith(lang: Lang.it, speed: BotSpeed.fast),
-      );
+      c
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(lang: Lang.it, speed: BotSpeed.fast));
       await tester.pumpWidget(
         UncontrolledProviderScope(container: c, child: const JantakuApp()),
       );
       c.read(gameProvider.notifier).start(seed: 3, autoplay: true);
-      tester.state<NavigatorState>(find.byType(Navigator)).push(
-        MaterialPageRoute<void>(builder: (_) => const TableScreen()),
-      );
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(MaterialPageRoute<void>(builder: (_) => const TableScreen()));
       await tester.pumpAndSettle();
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 200));
