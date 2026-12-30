@@ -39,3 +39,19 @@ jobs:
             dart run tool/oracle/gen.dart 20000 $seed > hands.jsonl
             python tool/oracle/check.py hands.jsonl
           done
+      - name: 500k random shanten values vs mahjong 2.3.0
+        working-directory: packages/engine
+        run: |
+          dart run tool/oracle/shanten_gen.dart 500000 1 > shanten.jsonl
+          python tool/oracle/check_shanten.py shanten.jsonl
+
+  # Each bot level must beat the one below over hundreds of games.
+  bot-ladder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - working-directory: packages/ai
+        run: dart test -P ladder -r expanded

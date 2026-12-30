@@ -1,0 +1,10 @@
+tags:
+  ladder:
+    timeout: 20x
+
+# The bot ladder plays hundreds of games; CI runs it as its own job with
+# `dart test -P ladder`.
+exclude_tags: ladder
+presets:
+  ladder:
+    exclude_tags: '!ladder'

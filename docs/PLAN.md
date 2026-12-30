@@ -49,7 +49,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 0 | Fondamenta: monorepo, CI multipiattaforma, licenze, verifica degli asset ✅ |
 | 1 | Motore: tessere, muro con seed, turni, chiamate, riichi, furiten, comandi/eventi JSON ✅ |
 | 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python ✅ |
-| 3 | IA: bot livelli 1–4, partite bot contro bot in CI |
+| 3 | IA: bot livelli 1–4, partite bot contro bot in CI ✅ |
 | 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji |
 | 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione |
 | 6 | Host migration |
@@ -88,3 +88,20 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
 - Pagamenti: honba 300 (100 a testa in tsumo) e bastoncini del riichi vanno solo al primo vincitore se il ron è multiplo. Al pareggio i 3000 punti di noten si dividono tra i giocatori in tenpai. Il nagashi mangan si paga come mangan tsumo, senza honba, e i bastoncini restano sul tavolo.
 - **Oracolo in CI**: `tool/oracle/gen.dart` genera 100.000 mani casuali (con temi per coprire tutti gli yaku, kan, dora/ura, honba, rinshan, chankan, double riichi) e `tool/oracle/check.py` le confronta con `mahjong` 2.3.0. Risultato attuale: **100.000 su 100.000 concordano** su han, fu e punti totali.
 - Il fuzz dei motori controlla anche che i punti totali si conservino.
+
+## Fase 3: note di implementazione
+- **Shanten** (`packages/engine/lib/src/shanten.dart`): porting della ricerca di `mahjong` 2.3.0, più chiitoitsu e kokushi. In CI 500.000 mani casuali da 1 a 14 tessere vanno confrontate con la libreria Python (in locale 200.000 su 200.000 concordano). Tempo medio di circa 1,4 µs per mano.
+- **`TableView`** (`packages/engine/lib/src/table_view.dart`): ricostruisce il tavolo di un giocatore solo dagli eventi già oscurati per lui. Lo usano i bot, e in fase 5 lo useranno i client di rete, quindi nessuno vede più di quanto vedrebbe al tavolo. Un test verifica che, per 300 mani e per ogni punto di vista, la vista coincida con il motore.
+- **Bot** (`packages/ai`), un'unica classe `HeuristicBot` con quattro livelli:
+  1. **Principiante**: punta al tenpai ma nel 30% dei casi scarta a caso; chiama quasi tutto; nessuna difesa.
+  2. **Intermedio**: scarto efficiente (shanten, poi tessere utili), riichi appena in tenpai, pon solo di yakuhai, con un riichi avversario si chiude se è a due o più passi dal tenpai.
+  3. **Avanzato**: velocità e valore della mano (dora, yaku delle mani aperte), pericolo di ogni scarto (genbutsu, suji, kabe, onori visibili), push/fold calcolato sulla minaccia, riichi oppure dama in base al valore atteso, chiamate solo se mantengono uno yaku.
+  4. **Esperto**: come l'avanzato, più simulazioni Monte Carlo sulle 4 scelte migliori quando è a un passo dal tenpai o è già in tenpai. Ogni simulazione paga il rischio degli scarti futuri, e le vincite degli avversari sono una probabilità per turno. È limitato da un budget di tempo, gira in un isolate (`package:jantaku_ai/isolate.dart`, solo su piattaforme native) e senza budget resta deterministico.
+- **Scala dei livelli in CI** (job `bot-ladder`, `dart test -P ladder`), due bot per livello con posti alternati. Risultati attuali in piazzamento medio (più basso è meglio):
+  - intermedio 1,90 contro principiante 3,10;
+  - avanzato 2,44 contro intermedio 2,56 su 400 partite, con il 9% di ron subiti contro il 16%.
+- **Limiti noti**:
+  - l'**esperto non batte ancora in modo misurabile l'avanzato**: 2,52 contro 2,48 su 200 partite, cioè nel rumore. Per ora è più lento ma ha più valore per mano (9.100 punti contro 7.800). Il prossimo passo è simulare anche le mani avversarie nelle simulazioni, al posto della probabilità fissa per turno;
+  - i bot non dichiarano mai daiminkan e prendono sempre la vincita, senza ragionare sul piazzamento finale (es. all-last);
+  - il pericolo degli scarti è stimato con pesi scelti a mano; un modello stimato sui log delle partite potrà sostituirli.
+- `dart run tool/tournament.dart <partite> <livelloA> <livelloB>` (in `packages/ai`) per confrontare due livelli, con statistiche su vittorie, ron subiti, riichi, chiamate e tenpai al pareggio.

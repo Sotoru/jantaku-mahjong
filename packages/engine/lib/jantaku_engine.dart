@@ -10,6 +10,8 @@ export 'src/rng.dart';
 export 'src/rules.dart';
 export 'src/scoring.dart';
 export 'src/shape.dart';
+export 'src/shanten.dart';
+export 'src/table_view.dart';
 export 'src/tile.dart';
 
 /// Wire protocol version; bump on any breaking change to commands/events.

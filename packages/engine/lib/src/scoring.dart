@@ -609,7 +609,7 @@ Score _finish(
   final all = [...w.hand, for (final m in w.melds) ...m.tiles];
   int doraOf(List<Tile> indicators) => indicators.fold(
     0,
-    (a, ind) => a + all.where((t) => t.kind == _doraKind(ind.kind)).length,
+    (a, ind) => a + all.where((t) => t.kind == doraKind(ind.kind)).length,
   );
   final dora = doraOf(ctx.doraIndicators);
   if (dora > 0) lines.add(YakuHan('dora', dora));
@@ -632,7 +632,8 @@ Score _finish(
   );
 }
 
-int _doraKind(int indicator) {
+/// Kind that [indicator] makes dora (the next one in its suit or group).
+int doraKind(int indicator) {
   if (indicator < 27) return indicator ~/ 9 * 9 + (indicator % 9 + 1) % 9;
   if (indicator < 31) return 27 + (indicator - 27 + 1) % 4;
   return 31 + (indicator - 31 + 1) % 3;
