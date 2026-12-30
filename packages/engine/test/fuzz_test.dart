@@ -86,6 +86,12 @@ void main() {
         }
       }
       expect(end, anyOf(isA<HandWon>(), isA<ExhaustiveDraw>()));
+      final r = k.result!;
+      expect(
+        r.scores.fold(0, (a, b) => a + b) + 1000 * r.riichiSticks,
+        100000 + 1000 * k.setup.riichiSticks,
+        reason: 'points not conserved, seed $seed',
+      );
       // Replay from setup + commands gives the same events.
       final replay = Kyoku(k.setup);
       for (final c in k.commands) {

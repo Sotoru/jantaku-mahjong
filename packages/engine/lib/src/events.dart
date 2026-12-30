@@ -1,5 +1,6 @@
 import 'meld.dart';
 import 'rules.dart';
+import 'scoring.dart';
 import 'tile.dart';
 
 /// Something that happened. `toJson(viewer: seat)` hides what that seat may
@@ -175,13 +176,25 @@ class WinInfo {
 }
 
 class HandWon extends Event {
-  const HandWon(this.wins, this.doraIndicators, this.uraIndicators);
+  const HandWon(
+    this.wins,
+    this.scores,
+    this.doraIndicators,
+    this.uraIndicators,
+    this.deltas,
+  );
 
   final List<WinInfo> wins;
+
+  /// Score of each win, same order as [wins].
+  final List<Score> scores;
   final List<Tile> doraIndicators;
 
   /// Empty unless a winner was in riichi.
   final List<Tile> uraIndicators;
+
+  /// Point change per seat, honba and riichi sticks included.
+  final List<int> deltas;
 
   @override
   String get type => 'handWon';
@@ -189,19 +202,24 @@ class HandWon extends Event {
   @override
   Map<String, Object?> fields(int? viewer) => {
     'wins': [for (final w in wins) w.toJson()],
+    'scores': [for (final s in scores) s.toJson()],
     'dora': _ids(doraIndicators),
     'ura': _ids(uraIndicators),
+    'deltas': deltas,
   };
 }
 
 class ExhaustiveDraw extends Event {
-  const ExhaustiveDraw(this.tenpaiHands, this.nagashi);
+  const ExhaustiveDraw(this.tenpaiHands, this.nagashi, this.deltas);
 
   /// Revealed hands of the seats in tenpai.
   final Map<int, List<Tile>> tenpaiHands;
 
-  /// Seats that qualify for nagashi mangan.
+  /// Seats paid nagashi mangan (which replaces the noten payments).
   final List<int> nagashi;
+
+  /// Point change per seat.
+  final List<int> deltas;
 
   @override
   String get type => 'exhaustiveDraw';
@@ -210,5 +228,6 @@ class ExhaustiveDraw extends Event {
   Map<String, Object?> fields(int? viewer) => {
     'tenpai': {for (final e in tenpaiHands.entries) '${e.key}': _ids(e.value)},
     'nagashi': nagashi,
+    'deltas': deltas,
   };
 }

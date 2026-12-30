@@ -20,3 +20,22 @@ jobs:
         run: cd packages/engine && dart test -p chrome test/rng_test.dart test/kyoku_test.dart
       - name: App
         run: cd app && flutter test
+
+  # Scoring must agree with the reference `mahjong` library on random hands.
+  scoring-oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.14' }
+      - run: pip install mahjong==2.3.0
+      - run: flutter pub get
+      - name: 100k random hands vs mahjong 2.3.0
+        working-directory: packages/engine
+        run: |
+          for seed in 1 2 3 4 5; do
+            dart run tool/oracle/gen.dart 20000 $seed > hands.jsonl
+            python tool/oracle/check.py hands.jsonl
+          done

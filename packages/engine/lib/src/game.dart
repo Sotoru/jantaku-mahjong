@@ -1,4 +1,3 @@
-import 'events.dart';
 import 'kyoku.dart';
 import 'rng.dart';
 import 'rules.dart';
@@ -14,13 +13,13 @@ enum GameLength {
   final int rounds;
 }
 
-/// Result of one hand as far as the game flow cares; payments come from
-/// scoring (phase 2) and are applied by [Game.finishKyoku].
+/// Result of one hand as far as the game flow cares (`Kyoku.result`).
 class KyokuResult {
   const KyokuResult({
     required this.scores,
     required this.dealerKeeps,
     required this.sticksTaken,
+    required this.riichiSticks,
   });
 
   final List<int> scores;
@@ -30,6 +29,9 @@ class KyokuResult {
 
   /// A winner collected the riichi sticks on the table.
   final bool sticksTaken;
+
+  /// Sticks left on the table for the next hand.
+  final int riichiSticks;
 }
 
 /// The sequence of hands that makes a game: dealer rotation, honba, round
@@ -55,7 +57,7 @@ class Game {
   final kyokuSetups = <KyokuSetup>[];
 
   /// Starts the next hand. The caller plays it and reports with [finishKyoku].
-  Kyoku nextKyoku({bool Function(WinInfo)? canWin}) {
+  Kyoku nextKyoku() {
     if (over) throw StateError('game over');
     final setup = KyokuSetup(
       seed: _seeds.nextUint32(),
@@ -67,12 +69,12 @@ class Game {
       rules: rules,
     );
     kyokuSetups.add(setup);
-    return canWin == null ? Kyoku(setup) : Kyoku(setup, canWin: canWin);
+    return Kyoku(setup);
   }
 
   void finishKyoku(KyokuResult r) {
     scores = [...r.scores];
-    riichiSticks = r.sticksTaken ? 0 : riichiSticks + _sticksPlacedLastHand(r);
+    riichiSticks = r.riichiSticks;
     if (r.dealerKeeps) {
       honba++;
     } else {
@@ -82,11 +84,5 @@ class Game {
     }
     // ponytail: no sudden-death extension (West round) when nobody reaches 30000; add as a rule flag.
     over = scores.any((s) => s < 0) || roundWind >= length.rounds;
-  }
-
-  int _sticksPlacedLastHand(KyokuResult r) {
-    final before = kyokuSetups.last.scores.fold(0, (a, b) => a + b);
-    final after = r.scores.fold(0, (a, b) => a + b);
-    return (before - after) ~/ 1000;
   }
 }

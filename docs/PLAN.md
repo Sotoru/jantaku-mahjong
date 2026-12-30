@@ -48,7 +48,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 |---|---|
 | 0 | Fondamenta: monorepo, CI multipiattaforma, licenze, verifica degli asset ✅ |
 | 1 | Motore: tessere, muro con seed, turni, chiamate, riichi, furiten, comandi/eventi JSON ✅ |
-| 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python |
+| 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python ✅ |
 | 3 | IA: bot livelli 1–4, partite bot contro bot in CI |
 | 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji |
 | 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione |
@@ -80,3 +80,11 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - manca il prolungamento della partita nel giro dell'Ovest.
 - **Non ancora implementati** (da aggiungere con flag nelle regole): pareggi abortivi (kyuushu kyuuhai, suufon renda, suucha riichi, suukaikan, sanchahou) e pao.
 - **Fuzz test**: 2000 mani casuali con controllo che il numero di tessere si conservi e che il replay da JSON sia identico.
+
+## Fase 2: note di implementazione
+- `scoreWin(WinInfo, ScoreContext)` (`packages/engine/lib/src/scoring.dart`) prova tutte le letture della mano e tiene la migliore: prima per punti, poi per han, poi per fu. Restituisce gli yaku e i fu **voce per voce**, che poi servono al tutor e alla schermata di fine mano.
+- Le regole sono quelle di Riichi standard: kuitan, aka dora, niente kiriage mangan, kazoe fermato a yakuman, yakuman doppi (kokushi 13 attese, suuankou tanki, daisuushii, junsei chuuren), renhou non contato.
+- Il motore vincola le vincite allo yaku: senza almeno uno yaku niente tsumo né ron, e il tile atteso causa comunque furiten. A fine mano gli eventi `HandWon`/`ExhaustiveDraw` portano punteggi e `deltas`.
+- Pagamenti: honba 300 (100 a testa in tsumo) e bastoncini del riichi vanno solo al primo vincitore se il ron è multiplo. Al pareggio i 3000 punti di noten si dividono tra i giocatori in tenpai. Il nagashi mangan si paga come mangan tsumo, senza honba, e i bastoncini restano sul tavolo.
+- **Oracolo in CI**: `tool/oracle/gen.dart` genera 100.000 mani casuali (con temi per coprire tutti gli yaku, kan, dora/ura, honba, rinshan, chankan, double riichi) e `tool/oracle/check.py` le confronta con `mahjong` 2.3.0. Risultato attuale: **100.000 su 100.000 concordano** su han, fu e punti totali.
+- Il fuzz dei motori controlla anche che i punti totali si conservino.

@@ -7,7 +7,12 @@ void main() {
   test('dealer rotates on a non-dealer win, honba resets', () {
     final g = Game(seed: 1)..nextKyoku();
     g.finishKyoku(
-      const KyokuResult(scores: flat, dealerKeeps: false, sticksTaken: true),
+      const KyokuResult(
+        scores: flat,
+        dealerKeeps: false,
+        sticksTaken: true,
+        riichiSticks: 0,
+      ),
     );
     expect((g.dealer, g.honba, g.roundWind), (1, 0, 0));
   });
@@ -15,7 +20,12 @@ void main() {
   test('renchan keeps the dealer and adds honba', () {
     final g = Game(seed: 1)..nextKyoku();
     g.finishKyoku(
-      const KyokuResult(scores: flat, dealerKeeps: true, sticksTaken: false),
+      const KyokuResult(
+        scores: flat,
+        dealerKeeps: true,
+        sticksTaken: false,
+        riichiSticks: 0,
+      ),
     );
     expect((g.dealer, g.honba), (0, 1));
   });
@@ -27,6 +37,7 @@ void main() {
         scores: [24000, 25000, 25000, 25000],
         dealerKeeps: false,
         sticksTaken: false,
+        riichiSticks: 1,
       ),
     );
     expect((g.dealer, g.honba, g.riichiSticks), (1, 1, 1));
@@ -46,6 +57,7 @@ void main() {
             scores: flat,
             dealerKeeps: false,
             sticksTaken: true,
+            riichiSticks: 0,
           ),
         );
         n++;
@@ -61,6 +73,7 @@ void main() {
         scores: [-100, 50000, 25000, 25100],
         dealerKeeps: false,
         sticksTaken: true,
+        riichiSticks: 0,
       ),
     );
     expect(g.over, isTrue);

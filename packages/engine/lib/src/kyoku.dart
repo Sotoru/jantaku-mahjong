@@ -2,7 +2,9 @@ import 'commands.dart';
 import 'events.dart';
 import 'meld.dart';
 import 'rng.dart';
+import 'game.dart';
 import 'rules.dart';
+import 'scoring.dart';
 import 'shape.dart';
 import 'tile.dart';
 
@@ -39,7 +41,7 @@ class _Claim {
 /// `wall[122..135]` is the dead wall (rinshan from 135 down, dora indicators
 /// at 131, 129, ..., ura indicators at 130, 128, ...).
 class Kyoku {
-  Kyoku(this.setup, {this.canWin = _shapeOnly}) {
+  Kyoku(this.setup) {
     final w =
         setup.wall ?? (List.generate(136, (i) => i)..shuffleWith(setup.seed));
     if (w.length != 136 ||
@@ -64,13 +66,20 @@ class Kyoku {
     _draw(setup.dealer, rinshan: false);
   }
 
-  // ponytail: shape-only until phase 2 plugs in the yaku check.
-  static bool _shapeOnly(WinInfo _) => true;
-
   final KyokuSetup setup;
 
-  /// Whether a complete shape is a legal win (at least one yaku).
-  final bool Function(WinInfo win) canWin;
+  /// A complete shape is a legal win only with at least one yaku.
+  bool canWin(WinInfo w) => scoreWin(w, _context(w.seat, const [])).hasYaku;
+
+  ScoreContext _context(int seat, List<Tile> ura) => ScoreContext(
+    seatWind: (seat - setup.dealer) % 4,
+    roundWind: setup.roundWind,
+    doraIndicators: doraIndicators,
+    uraIndicators: ura,
+  );
+
+  /// Outcome for the game flow; null until the hand ends.
+  KyokuResult? result;
 
   late final List<Tile> _wall;
   late final List<int> _scores;
@@ -581,7 +590,31 @@ class Kyoku {
     final ura = wins.any((w) => w.riichi || w.doubleRiichi)
         ? _uraIndicators
         : <Tile>[];
-    _emit(HandWon(wins, doraIndicators, ura));
+    final scores = [for (final w in wins) scoreWin(w, _context(w.seat, ura))];
+    final deltas = List<int>.filled(4, 0);
+    for (final (i, w) in wins.indexed) {
+      // With several rons, only the winner closest to the discarder's right
+      // collects honba and sticks.
+      final first = i == 0;
+      final pay = payments(
+        winner: w.seat,
+        from: w.from,
+        dealer: setup.dealer,
+        basePoints: scores[i].basePoints,
+        honba: first ? setup.honba : 0,
+      );
+      for (var s = 0; s < 4; s++) {
+        deltas[s] -= pay[s];
+        deltas[w.seat] += pay[s];
+      }
+      if (first) deltas[w.seat] += 1000 * riichiSticks;
+    }
+    _settle(
+      deltas,
+      dealerKeeps: wins.any((w) => w.seat == setup.dealer),
+      sticksTaken: true,
+    );
+    _emit(HandWon(wins, scores, doraIndicators, ura, deltas));
   }
 
   void _exhaustiveDraw() {
@@ -598,7 +631,50 @@ class Kyoku {
             ))
           s,
     ];
-    _emit(ExhaustiveDraw(tenpai, nagashi));
+    final deltas = List<int>.filled(4, 0);
+    if (nagashi.isNotEmpty) {
+      // Paid like a mangan tsumo, without honba; sticks stay on the table.
+      for (final n in nagashi) {
+        final pay = payments(
+          winner: n,
+          from: null,
+          dealer: setup.dealer,
+          basePoints: 2000,
+          honba: 0,
+        );
+        for (var s = 0; s < 4; s++) {
+          deltas[s] -= pay[s];
+          deltas[n] += pay[s];
+        }
+      }
+    } else if (tenpai.isNotEmpty && tenpai.length < 4) {
+      final gain = 3000 ~/ tenpai.length, loss = 3000 ~/ (4 - tenpai.length);
+      for (var s = 0; s < 4; s++) {
+        deltas[s] = tenpai.containsKey(s) ? gain : -loss;
+      }
+    }
+    _settle(
+      deltas,
+      dealerKeeps: tenpai.containsKey(setup.dealer),
+      sticksTaken: false,
+    );
+    _emit(ExhaustiveDraw(tenpai, nagashi, deltas));
+  }
+
+  void _settle(
+    List<int> deltas, {
+    required bool dealerKeeps,
+    required bool sticksTaken,
+  }) {
+    for (var s = 0; s < 4; s++) {
+      _scores[s] += deltas[s];
+    }
+    result = KyokuResult(
+      scores: [..._scores],
+      dealerKeeps: dealerKeeps,
+      sticksTaken: sticksTaken,
+      riichiSticks: sticksTaken ? 0 : riichiSticks,
+    );
   }
 
   void _emit(Event e) => events.add(e);

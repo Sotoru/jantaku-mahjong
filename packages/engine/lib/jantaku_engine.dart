@@ -8,6 +8,7 @@ export 'src/kyoku.dart';
 export 'src/meld.dart';
 export 'src/rng.dart';
 export 'src/rules.dart';
+export 'src/scoring.dart';
 export 'src/shape.dart';
 export 'src/tile.dart';
 
