@@ -1,0 +1,79 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: android, os: ubuntu-latest }
+          - { target: linux, os: ubuntu-latest }
+          - { target: web, os: ubuntu-latest }
+          - { target: windows, os: windows-latest }
+          - { target: macos, os: macos-latest }
+          - { target: ios, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash, working-directory: app }
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.target == 'android'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
+      - run: flutter pub get
+      - name: Build
+        run: |
+          mkdir -p ../dist
+          case ${{ matrix.target }} in
+            android) flutter build apk --release
+                     cp build/app/outputs/flutter-apk/app-release.apk ../dist/jantaku-mahjong-android.apk ;;
+            linux)   flutter build linux --release
+                     tar -C build/linux/x64/release/bundle -czf ../dist/jantaku-mahjong-linux-x64.tar.gz . ;;
+            # ponytail: base-href fixed to the Pages path; LAN-served web client (phase 5) builds with "/".
+            web)     flutter build web --release --base-href /jantaku-mahjong/
+                     tar -C build/web -czf ../dist/jantaku-mahjong-web.tar.gz . ;;
+            windows) flutter build windows --release
+                     (cd build/windows/x64/runner/Release && 7z a -tzip "$GITHUB_WORKSPACE/dist/jantaku-mahjong-windows-x64.zip" . >/dev/null) ;;
+            macos)   flutter build macos --release
+                     hdiutil create -volname "Jantaku Mahjong" -srcfolder "build/macos/Build/Products/Release/Jantaku Mahjong.app" -ov -format UDZO ../dist/jantaku-mahjong-macos.dmg ;;
+            # Unsigned: install via Xcode/sideloading until an Apple Developer account exists.
+            ios)     flutter build ios --release --no-codesign
+                     mkdir -p Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+                     zip -qr ../dist/jantaku-mahjong-ios-unsigned.ipa Payload ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        with: { name: '${{ matrix.target }}', path: dist/* }
+      - if: matrix.target == 'web'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: app/build/web }
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v3
+        with: { files: dist/*, generate_release_notes: true }
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

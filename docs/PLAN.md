@@ -1,0 +1,70 @@
+# Jantaku Mahjong — piano
+
+Questo documento raccoglie le decisioni prese il 2026-12-30.
+
+## Tecnologia e struttura
+- **Flutter** con il motore in **Dart puro**, comunicazione solo tramite **comandi/eventi JSON**. Questo permette di sostituire il motore con un core Rust in futuro senza toccare UI e rete.
+- **Monorepo** con pub workspaces: `packages/engine` (incluso il protocollo), `packages/ai`, `packages/netplay`, `app`. I tre package non importano Flutter.
+- **Riverpod** per lo stato della UI.
+- **Test**: regressione sui punteggi, test property-based su muro e regole, partite bot contro bot in CI, golden test per la UI.
+
+## Regole
+- **Riichi giapponese a 4 giocatori**, standard da sala. Di default **Tonpuusen**, in opzione **Hanchan**. Aka dora, kuitan, partenza da 25.000 punti. In v1 niente sanma e niente regole locali.
+- Priorità delle chiamate: ron > pon/kan > chi. Di default vale l'**atamahane**, il doppio ron è configurabile.
+- **Punteggi e shanten** scritti in Dart e validati in CI con la libreria Python `mahjong` (MIT, MahjongRepository/mahjong). Python serve solo in CI.
+
+## Grafica e audio
+- Facce delle tessere: **FluffyStuff/riichi-mahjong-tiles (CC0)**, dentro un corpo della tessera disegnato in Flutter, in stile Yakuza. Nessun asset SEGA.
+- **Layout adattivo**: in partita il telefono va in orizzontale; menu, Accademia e replay anche in verticale. Sugli schermi larghi il tutor sta in un pannello laterale. Tasti rapidi da tastiera, accessibilità di base (dimensione delle tessere, semi distinguibili anche senza colore, screen reader).
+- **Animazioni** brevi e funzionali, con l'opzione "riduci movimento". Schermata di fine mano completa: yaku, han, fu, dora e calcolo passo per passo.
+- **Audio**: effetti sonori CC0, musica con licenza libera (crediti nel NOTICE), vibrazione disattivabile, volumi separati. Le voci VOICEVOX si aggiungono solo se le condizioni del personaggio scelto sono compatibili (vedi sotto). Niente voci registrate dagli utenti.
+- Motore audio candidato: `flutter_soloud` (il supporto web va verificato in fase 10).
+
+## Multiplayer in LAN
+- Qualsiasi app nativa può fare da **host** e serve anche il **client web**. Le app native si trovano con mDNS, dal web si entra con QR o IP.
+- **Codice stanza** a 4 cifre (nel QR) oppure "stanza aperta". **Spettatori** ammessi. Niente TLS in LAN.
+- **Solo l'host decide lo stato**: le informazioni segrete non lasciano l'host, salvo che verso il successore.
+- **Timer** per turno con riserva, configurabile e disattivabile in solo. Ritardo casuale sulle finestre di chiamata. Velocità dei bot regolabile.
+- **Disconnessioni**: si rientra con un token, nel frattempo gioca un bot al proprio posto. Il log degli eventi resta su disco e permette "Riprendi partita".
+- **Host migration**: l'host designa un successore nativo, che rileva la sua caduta tramite heartbeat e subentra a catena.
+- Versione del protocollo nell'handshake e hash di sincronia a ogni evento.
+
+## IA e modalità
+- **Bot a 4 livelli**, puramente matematici. Il livello 4 usa Monte Carlo in un isolate, con limite di tempo. In v1 niente rete neurale.
+- **Modalità**: A Accademia, B Partita guidata, C Campagna (gradi dan), D Puzzle, E Partita libera.
+- Gli **aiuti** si possono attivare anche in LAN, per singolo giocatore, e chi li usa è indicato a tutti.
+
+## Lingua e dati
+- **Italiano e inglese**. Termini giapponesi in romaji, kanji attivabili, glossario.
+- Dati in **SQLite (drift)**: profilo, progressi, statistiche, replay (seed + eventi). Esporta/importa e sync in LAN. Niente cloud.
+
+## Distribuzione
+- Repo pubblica `Sotoru/jantaku-mahjong`, licenza **MIT OR Apache-2.0**.
+- **GitHub Actions**: CI a ogni push; release a ogni tag `v*` con APK, DMG (non firmato), Windows, Linux, web e build iOS non firmata. Web pubblico su **GitHub Pages**.
+- Nessun account a pagamento per ora: la firma si aggiunge in seguito tramite secret della CI.
+
+## Fasi
+| # | Contenuto |
+|---|---|
+| 0 | Fondamenta: monorepo, CI multipiattaforma, licenze, verifica degli asset ✅ |
+| 1 | Motore: tessere, muro con seed, turni, chiamate, riichi, furiten, comandi/eventi JSON |
+| 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python |
+| 3 | IA: bot livelli 1–4, partite bot contro bot in CI |
+| 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji |
+| 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione |
+| 6 | Host migration |
+| 7 | Tutor e partita guidata |
+| 8 | Contenuti: Accademia, Campagna, Puzzle, glossario |
+| 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN |
+| 10 | Audio e rifinitura → v1.0 |
+
+Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
+
+## Stato delle licenze degli asset (verificate in fase 0)
+| Asset | Licenza | Stato |
+|---|---|---|
+| Tessere FluffyStuff/riichi-mahjong-tiles | CC0 1.0 | ✅ incluse in `app/assets/tiles/` |
+| Libreria Python `mahjong` (MahjongRepository) | MIT, mantenuta (2.3.0, nov 2026) | ✅ solo per la CI |
+| Voci VOICEVOX | Termini generali: uso commerciale e non commerciale consentito, credito "VOICEVOX" obbligatorio. **Ogni personaggio ha termini propri** e la licenza a terzi deve vincolarli ai punti 2 e 3. | ⏳ in fase 10 si verificano i singoli personaggi. L'audio è escluso dalla licenza MIT/Apache e va sotto termini propri nel NOTICE; in alternativa niente voci |
+| Musica | da scegliere (DOVA-SYNDROME / CC0) | ⏳ fase 10 |
+| `flutter_soloud` sul web | da verificare | ⏳ fase 10 |

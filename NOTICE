@@ -1,0 +1,11 @@
+Jantaku Mahjong
+Copyright (c) 2026 Sotoru
+Code licensed under MIT OR Apache-2.0 (see LICENSE-MIT, LICENSE-APACHE).
+
+Third-party assets
+------------------
+Tile faces: "riichi-mahjong-tiles" by FluffyStuff
+  https://github.com/FluffyStuff/riichi-mahjong-tiles
+  License: CC0 1.0 (public domain). Path: app/assets/tiles/
+
+Not affiliated with SEGA or the Yakuza / Ryu ga Gotoku series.
