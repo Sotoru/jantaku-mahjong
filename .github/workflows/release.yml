@@ -70,7 +70,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
-        with: { path: dist, merge-multiple: true }
+        # Every target but the Pages artifact (github-pages).
+        with: { path: dist, pattern: '[!g]*', merge-multiple: true }
       - uses: softprops/action-gh-release@v3
         with: { files: dist/*, generate_release_notes: true }
 
