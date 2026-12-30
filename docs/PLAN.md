@@ -47,7 +47,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | # | Contenuto |
 |---|---|
 | 0 | Fondamenta: monorepo, CI multipiattaforma, licenze, verifica degli asset ✅ |
-| 1 | Motore: tessere, muro con seed, turni, chiamate, riichi, furiten, comandi/eventi JSON |
+| 1 | Motore: tessere, muro con seed, turni, chiamate, riichi, furiten, comandi/eventi JSON ✅ |
 | 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python |
 | 3 | IA: bot livelli 1–4, partite bot contro bot in CI |
 | 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji |
@@ -68,3 +68,15 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
 | Voci VOICEVOX | Termini generali: uso commerciale e non commerciale consentito, credito "VOICEVOX" obbligatorio. **Ogni personaggio ha termini propri** e la licenza a terzi deve vincolarli ai punti 2 e 3. | ⏳ in fase 10 si verificano i singoli personaggi. L'audio è escluso dalla licenza MIT/Apache e va sotto termini propri nel NOTICE; in alternativa niente voci |
 | Musica | da scegliere (DOVA-SYNDROME / CC0) | ⏳ fase 10 |
 | `flutter_soloud` sul web | da verificare | ⏳ fase 10 |
+
+## Fase 1: note di implementazione
+- **RNG**: xoshiro128** con operazioni esplicite a 32 bit (`packages/engine/lib/src/rng.dart`). Il test golden è stato confrontato con un'implementazione Python di riferimento e gira sia in VM sia in Chrome. Non va cambiato: i replay dipendono da questo generatore.
+- **Muro**: `wall[0..121]` sono le tessere vive, `122..135` il muro morto. Le tessere di rinshan si prendono da 135 a scendere; gli indicatori di dora sono 131, 129, … e quelli di ura 130, 128, …
+- **Event sourcing**: `Kyoku(setup)` + `commands` produce sempre gli stessi eventi. `Event.toJson(viewer:)` nasconde le informazioni private (mani, pescate, seed, muro). Con `-1` si ottiene la vista spettatore, senza argomento il log completo.
+- **Hook per la fase 2**: `Kyoku(canWin: ...)` decide se una forma completa è una vincita legale, cioè se ha almeno uno yaku. Per ora si guarda solo la forma. `Game.finishKyoku(KyokuResult)` riceve i punteggi calcolati dalla fase 2.
+- **Limiti ancora aperti** (segnati nel codice con `ponytail:`):
+  - kan in riichi: si confrontano solo i tipi di tessera attesi, non la lettura della mano;
+  - dora del kan aperto: viene girato al momento dello scarto o del kan successivo;
+  - manca il prolungamento della partita nel giro dell'Ovest.
+- **Non ancora implementati** (da aggiungere con flag nelle regole): pareggi abortivi (kyuushu kyuuhai, suufon renda, suucha riichi, suukaikan, sanchahou) e pao.
+- **Fuzz test**: 2000 mani casuali con controllo che il numero di tessere si conservi e che il replay da JSON sia identico.

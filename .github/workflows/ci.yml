@@ -16,5 +16,7 @@ jobs:
       - run: dart analyze --fatal-infos
       - name: Pure Dart packages
         run: for p in engine ai netplay; do (cd packages/$p && dart test) || exit 1; done
+      - name: Engine on the web (RNG and rules must match the VM)
+        run: cd packages/engine && dart test -p chrome test/rng_test.dart test/kyoku_test.dart
       - name: App
         run: cd app && flutter test
