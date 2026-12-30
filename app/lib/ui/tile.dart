@@ -1,0 +1,81 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:jantaku_engine/jantaku_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _honors = ['Ton', 'Nan', 'Shaa', 'Pei', 'Haku', 'Hatsu', 'Chun'];
+
+String tileAsset(Tile t) {
+  final k = t.kind;
+  final name = k >= 27
+      ? _honors[k - 27]
+      : '${['Man', 'Pin', 'Sou'][k ~/ 9]}${k % 9 + 1}${t.isRed ? '-Dora' : ''}';
+  return 'assets/tiles/$name.svg';
+}
+
+/// A tile with a Flutter-drawn body: ivory face over a thick green back,
+/// like the Yakuza tables. [width] sets the size; the face is 3:4.
+class TileView extends StatelessWidget {
+  const TileView(
+    this.tile, {
+    super.key,
+    required this.width,
+    this.faceDown = false,
+    this.sideways = false,
+    this.dim = false,
+    this.raised = false,
+    this.highlight = false,
+  });
+
+  final Tile? tile;
+  final double width;
+  final bool faceDown, sideways, dim, raised, highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = width * 4 / 3;
+    final depth = width * 0.12;
+    final radius = BorderRadius.circular(width * 0.12);
+    final face = faceDown || tile == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.all(width * 0.06),
+            child: SvgPicture.asset(tileAsset(tile!), fit: BoxFit.contain),
+          );
+    Widget body = Container(
+      width: width,
+      height: h + depth,
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E6B3A),
+        borderRadius: radius,
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 1.5,
+            offset: Offset(0, 1),
+            color: Colors.black38,
+          ),
+        ],
+      ),
+      alignment: Alignment.topCenter,
+      child: Container(
+        width: width,
+        height: h,
+        decoration: BoxDecoration(
+          color: faceDown ? const Color(0xFF2E8B57) : const Color(0xFFFBF6E9),
+          borderRadius: radius,
+          border: Border.all(
+            color: highlight ? Colors.orange : const Color(0xFFCFC6AE),
+            width: highlight ? 2 : 0.6,
+          ),
+        ),
+        child: face,
+      ),
+    );
+    if (dim) body = Opacity(opacity: 0.45, child: body);
+    if (sideways) body = RotatedBox(quarterTurns: 1, child: body);
+    if (raised) {
+      body = Transform.translate(offset: Offset(0, -width * 0.3), child: body);
+    }
+    final label = tile == null || faceDown ? null : tile!.name;
+    return Semantics(label: label, child: body);
+  }
+}

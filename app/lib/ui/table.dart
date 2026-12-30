@@ -1,0 +1,518 @@
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jantaku_engine/jantaku_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../game/controller.dart';
+import '../l10n/app_localizations.dart';
+import '../settings.dart';
+import 'hand_end.dart';
+import 'labels.dart';
+import 'tile.dart';
+
+class TableScreen extends ConsumerStatefulWidget {
+  const TableScreen({super.key});
+
+  @override
+  ConsumerState<TableScreen> createState() => _TableScreenState();
+}
+
+class _TableScreenState extends ConsumerState<TableScreen> {
+  /// Index into the hand of the tile picked with keyboard or first tap.
+  int? _selected;
+  bool _riichiMode = false;
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snap = ref.watch(gameProvider);
+    final l = AppLocalizations.of(context);
+    if (snap == null) return const Scaffold();
+    final kanji = ref.watch(settingsProvider.select((s) => s.kanji));
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop && await _confirmQuit(context, l)) {
+          ref.read(gameProvider.notifier).quit();
+          if (context.mounted) Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF14532D),
+        body: SafeArea(
+          child: KeyboardListener(
+            focusNode: _focus,
+            autofocus: true,
+            onKeyEvent: (e) => _onKey(e, snap),
+            child: Stack(
+              children: [
+                LayoutBuilder(
+                  builder: (context, box) =>
+                      _table(context, snap, box, l, kanji),
+                ),
+                if (snap.phase != Phase.playing)
+                  Positioned.fill(child: HandEndPanel(snap: snap)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _confirmQuit(BuildContext context, AppLocalizations l) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(l.quitGame),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(l.quit),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Widget _table(
+    BuildContext context,
+    GameSnapshot snap,
+    BoxConstraints box,
+    AppLocalizations l,
+    bool kanji,
+  ) {
+    final v = snap.view;
+    // Hand of 14 plus melds must fit the width; rivers scale with the rest.
+    // ponytail: sizes from fixed ratios; a per-device tile-size setting comes
+    // with accessibility options.
+    final handW = min(box.maxWidth / 19, box.maxHeight / 7).clamp(18.0, 54.0);
+    final riverW = (box.biggest.shortestSide / 22).clamp(12.0, 30.0);
+    final opp = (riverW * 0.9).clamp(10.0, 24.0);
+    return Column(
+      children: [
+        _topBar(context, v, l, kanji),
+        Expanded(
+          child: Row(
+            children: [
+              _sideSeat(v, 3, opp, quarter: 1),
+              Expanded(child: _center(v, riverW, l, kanji)),
+              _sideSeat(v, 1, opp, quarter: 3),
+            ],
+          ),
+        ),
+        _actions(snap, l),
+        _hand(snap, handW),
+      ],
+    );
+  }
+
+  Widget _topBar(
+    BuildContext context,
+    TableView v,
+    AppLocalizations l,
+    bool kanji,
+  ) {
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(color: Colors.white);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.close, color: Colors.white70),
+            tooltip: l.quit,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          Expanded(
+            child: Text(
+              '${l.round(windName(l, v.roundWind, kanji: kanji), v.dealer + 1)}'
+              ' · ${l.honba(v.honba)} · ${l.sticks(v.riichiSticks)}',
+              style: style,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(l.tilesLeft(v.tilesLeft), style: style),
+        ],
+      ),
+    );
+  }
+
+  /// Seat label: wind, name, score, riichi stick.
+  Widget _badge(TableView v, int s, {bool vertical = false}) {
+    final l = AppLocalizations.of(context);
+    final kanji = ref.read(settingsProvider).kanji;
+    final wind = v.seatWind(s);
+    final active = v.turn == s && !v.ended;
+    final children = [
+      Text(
+        kanji ? windKanji[wind] : windName(l, wind)[0],
+        style: TextStyle(
+          color: wind == 0 ? Colors.redAccent : Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      Text(seatName(l, s), style: const TextStyle(color: Colors.white)),
+      Text(
+        v.scores.isEmpty ? '' : '${v.scores[s]}',
+        style: const TextStyle(color: Colors.amberAccent),
+      ),
+      if (v.isRiichi(s))
+        Container(
+          width: 28,
+          height: 5,
+          margin: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.red, width: 1),
+          ),
+        ),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: active ? Colors.orangeAccent : Colors.transparent,
+          width: 2,
+        ),
+      ),
+      child: vertical
+          ? Column(mainAxisSize: MainAxisSize.min, children: children)
+          : Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
+    );
+  }
+
+  Widget _sideSeat(TableView v, int s, double w, {required int quarter}) =>
+      SizedBox(
+        width: w * 4.5,
+        child: FittedBox(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _badge(v, s, vertical: true),
+              RotatedBox(quarterTurns: quarter, child: _melds(v, s, w)),
+            ],
+          ),
+        ),
+      );
+
+  Widget _center(TableView v, double w, AppLocalizations l, bool kanji) =>
+      Column(
+        children: [
+          FittedBox(
+            child: Row(spacing: 8, children: [_badge(v, 2), _melds(v, 2, w)]),
+          ),
+          Expanded(
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Column(
+                  spacing: 6,
+                  children: [
+                    RotatedBox(quarterTurns: 2, child: _river(v, 2, w)),
+                    Row(
+                      spacing: 6,
+                      children: [
+                        RotatedBox(quarterTurns: 1, child: _river(v, 3, w)),
+                        _dora(v, w, l),
+                        RotatedBox(quarterTurns: 3, child: _river(v, 1, w)),
+                      ],
+                    ),
+                    _river(v, 0, w),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+
+  Widget _dora(TableView v, double w, AppLocalizations l) => Container(
+    padding: const EdgeInsets.all(6),
+    decoration: BoxDecoration(
+      color: Colors.black26,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l.dora, style: const TextStyle(color: Colors.white70)),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 5; i++)
+              TileView(
+                i < v.doraIndicators.length ? v.doraIndicators[i] : null,
+                width: w,
+                faceDown: i >= v.doraIndicators.length,
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  /// Six discards per row; the riichi tile lies sideways, called ones fade.
+  Widget _river(TableView v, int s, double w) {
+    final tiles = v.river(s);
+    final riichiTile = v.riichiAt[s] == null
+        ? null
+        : v.discards[v.riichiAt[s]!];
+    final rows = <List<SeenDiscard>>[];
+    for (var i = 0; i < tiles.length; i += 6) {
+      rows.add(tiles.sublist(i, (i + 6).clamp(0, tiles.length)));
+    }
+    final lastDiscard = v.discards.isEmpty ? null : v.discards.last;
+    return SizedBox(
+      width: w * 7.4,
+      height: w * 4 / 3 * 1.12 * 3.2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final row in rows.take(4))
+            Row(
+              children: [
+                for (final d in row)
+                  TileView(
+                    d.tile,
+                    width: w,
+                    sideways: identical(d, riichiTile),
+                    dim: d.calledAway,
+                    highlight: identical(d, lastDiscard) && !v.ended,
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _melds(TableView v, int s, double w) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: w * 0.3,
+    children: [
+      for (final m in v.melds[s])
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, t) in m.tiles.indexed)
+              TileView(
+                t,
+                width: w,
+                sideways: t == m.called,
+                faceDown:
+                    m.type == MeldType.ankan &&
+                    (i == 0 || i == m.tiles.length - 1),
+              ),
+          ],
+        ),
+    ],
+  );
+
+  // --- the human's hand and actions ----------------------------------------
+
+  List<Discard> _discardsFor(GameSnapshot snap, Tile t) => [
+    for (final c in snap.legal)
+      if (c is Discard && c.tile == t) c,
+  ];
+
+  void _tapTile(GameSnapshot snap, int i) {
+    final hand = _handOrder(snap.view);
+    final t = hand[i];
+    final options = _discardsFor(snap, t);
+    final pick = options.where((d) => d.riichi == _riichiMode);
+    if (pick.isEmpty) return;
+    // Touch: first tap selects, second discards. Mouse users get the same.
+    if (_selected != i) {
+      setState(() => _selected = i);
+      return;
+    }
+    setState(() {
+      _selected = null;
+      _riichiMode = false;
+    });
+    ref.read(gameProvider.notifier).act(pick.first);
+  }
+
+  /// Sorted hand with the drawn tile kept apart at the end.
+  List<Tile> _handOrder(TableView v) {
+    final draw = v.turn == v.seat ? v.lastDraw : null;
+    final rest = [...v.hand];
+    if (draw != null) rest.remove(draw);
+    return [...rest, ?draw];
+  }
+
+  Widget _hand(GameSnapshot snap, double w) {
+    final v = snap.view;
+    final hand = _handOrder(v);
+    final drawn = v.turn == v.seat && v.lastDraw != null;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(8, w * 0.35, 8, 4),
+      child: FittedBox(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            _badge(v, 0, vertical: true),
+            const SizedBox(width: 8),
+            for (final (i, t) in hand.indexed) ...[
+              if (drawn && i == hand.length - 1) SizedBox(width: w * 0.4),
+              GestureDetector(
+                onTap: () => _tapTile(snap, i),
+                child: TileView(
+                  t,
+                  width: w,
+                  raised: _selected == i,
+                  dim:
+                      snap.legal.any((c) => c is Discard) &&
+                      _discardsFor(
+                        snap,
+                        t,
+                      ).where((d) => d.riichi == _riichiMode).isEmpty,
+                ),
+              ),
+            ],
+            SizedBox(width: w * 0.5),
+            _melds(v, 0, w * 0.8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _actions(GameSnapshot snap, AppLocalizations l) {
+    final buttons = <Widget>[];
+    void add(String label, Command c, {bool primary = true}) => buttons.add(
+      (primary ? FilledButton.new : OutlinedButton.new)(
+        onPressed: () {
+          setState(() => _selected = null);
+          ref.read(gameProvider.notifier).act(c);
+        },
+        child: Text(label),
+      ),
+    );
+    for (final c in snap.legal) {
+      switch (c) {
+        case Tsumo():
+          add(l.actTsumo, c);
+        case Ron():
+          add(l.actRon, c);
+        case Pon(:final tiles):
+          add('${l.actPon} ${tiles.first.name}', c);
+        case Chi(:final tiles):
+          add('${l.actChi} ${tiles.map((t) => t.name).join(' ')}', c);
+        case Kan(:final kind):
+          add('${l.actKan} ${kindName(kind)}', c);
+        case Daiminkan():
+          add(l.actKan, c);
+        default:
+      }
+    }
+    if (snap.legal.any((c) => c is Discard && c.riichi)) {
+      buttons.add(
+        FilledButton.tonal(
+          onPressed: () => setState(() {
+            _riichiMode = !_riichiMode;
+            _selected = null;
+          }),
+          child: Text(_riichiMode ? l.cancel : l.actRiichi),
+        ),
+      );
+    }
+    final pass = snap.legal.whereType<Pass>().firstOrNull;
+    if (pass != null) add(l.actPass, pass, primary: false);
+    return SizedBox(
+      height: 44,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 8,
+        children: [
+          if (_riichiMode)
+            Text(l.riichiPick, style: const TextStyle(color: Colors.white)),
+          ...buttons,
+        ],
+      ),
+    );
+  }
+
+  static const _handKeys = [
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.digit7,
+    LogicalKeyboardKey.digit8,
+    LogicalKeyboardKey.digit9,
+    LogicalKeyboardKey.digit0,
+    LogicalKeyboardKey.minus,
+    LogicalKeyboardKey.equal,
+    LogicalKeyboardKey.bracketLeft,
+    LogicalKeyboardKey.bracketRight,
+  ];
+
+  void _onKey(KeyEvent e, GameSnapshot snap) {
+    if (e is! KeyDownEvent) return;
+    final key = e.logicalKey;
+    final game = ref.read(gameProvider.notifier);
+    if (snap.phase != Phase.playing) {
+      if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
+        if (snap.phase == Phase.handEnd) game.next();
+      }
+      return;
+    }
+    final hand = _handOrder(snap.view);
+    final i = _handKeys.indexOf(key);
+    if (i >= 0 && i < hand.length) {
+      setState(() => _selected = i);
+      return;
+    }
+    void first<T extends Command>() {
+      final c = snap.legal.whereType<T>().firstOrNull;
+      if (c != null) game.act(c);
+    }
+
+    switch (key) {
+      case LogicalKeyboardKey.arrowLeft when _selected != null:
+        setState(() => _selected = (_selected! - 1).clamp(0, hand.length - 1));
+      case LogicalKeyboardKey.arrowRight:
+        setState(
+          () => _selected = ((_selected ?? -1) + 1).clamp(0, hand.length - 1),
+        );
+      case LogicalKeyboardKey.enter when _selected != null:
+        _tapTile(snap, _selected!);
+        if (_selected != null) _tapTile(snap, _selected!);
+      case LogicalKeyboardKey.keyT:
+        first<Tsumo>();
+      case LogicalKeyboardKey.keyR:
+        if (snap.legal.any((c) => c is Ron)) {
+          first<Ron>();
+        } else if (snap.legal.any((c) => c is Discard && c.riichi)) {
+          setState(() => _riichiMode = !_riichiMode);
+        }
+      case LogicalKeyboardKey.keyP:
+        first<Pon>();
+      case LogicalKeyboardKey.keyC:
+        first<Chi>();
+      case LogicalKeyboardKey.keyK:
+        first<Kan>();
+        first<Daiminkan>();
+      case LogicalKeyboardKey.space:
+        first<Pass>();
+      default:
+    }
+  }
+}

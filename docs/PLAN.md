@@ -50,7 +50,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 1 | Motore: tessere, muro con seed, turni, chiamate, riichi, furiten, comandi/eventi JSON ✅ |
 | 2 | Punteggi: yaku, han/fu, pagamenti, validazione con `mahjong` Python ✅ |
 | 3 | IA: bot livelli 1–4, partite bot contro bot in CI ✅ |
-| 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji |
+| 4 | UI di gioco: tavolo, layout adattivo, tastiera, fine mano, it/en + kanji ✅ |
 | 5 | Multiplayer LAN: host, client web, mDNS, QR, codice stanza, timer, spettatori, riconnessione |
 | 6 | Host migration |
 | 7 | Tutor e partita guidata |
@@ -105,3 +105,29 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - i bot non dichiarano mai daiminkan e prendono sempre la vincita, senza ragionare sul piazzamento finale (es. all-last);
   - il pericolo degli scarti è stimato con pesi scelti a mano; un modello stimato sui log delle partite potrà sostituirli.
 - `dart run tool/tournament.dart <partite> <livelloA> <livelloB>` (in `packages/ai`) per confrontare due livelli, con statistiche su vittorie, ron subiti, riichi, chiamate e tenpai al pareggio.
+
+## Fase 4: note di implementazione
+- **Controller** (`app/lib/game/controller.dart`, Riverpod): il motore resta l'unica fonte di verità. Il giocatore umano siede al posto 0 e vede il tavolo solo tramite il suo `TableView` oscurato, come lo vedrà un client LAN in fase 5. I bot giocano i posti 1–3. Il livello esperto decide in un isolate sulle piattaforme native e direttamente sul web (`bot_runner*.dart`, import condizionale), con un budget di 600 ms.
+- **Tavolo** (`app/lib/ui/table.dart`):
+  - fiumi a sei tessere per riga, con la tessera del riichi di traverso e le tessere chiamate sbiadite;
+  - dora, chiamate aperte (ankan con le tessere coperte agli estremi), punteggi, vento del posto, bastoncino del riichi e indicatore del turno;
+  - barra delle azioni con tsumo, ron, riichi, pon, chi, kan e passa;
+  - selezione con un primo tocco e scarto con il secondo, così si gioca bene anche su telefono;
+  - in riichi la tessera pescata viene scartata da sola.
+- **Tasti rapidi**: 1–9, 0, -, =, [ e ] scelgono la tessera; frecce e Invio scartano; T tsumo, R ron o riichi, P pon, C chi, K kan, Spazio passa e va alla mano successiva.
+- **Tessere**: facce SVG CC0 di FluffyStuff dentro un corpo disegnato in Flutter (fronte avorio, dorso verde spesso).
+- **Fine mano** (`hand_end.dart`):
+  - chi vince e da chi, la mano con la tessera vincente evidenziata;
+  - ogni yaku con i suoi han, han/fu oppure limite (mangan…yakuman), il dettaglio dei fu e i punti base, gli ura dora;
+  - variazioni di punteggio; per il pareggio, chi è tenpai o noten e il nagashi mangan;
+  - a fine partita la classifica.
+- **Lingue**: `gen-l10n` con italiano e inglese. Yaku e termini restano in romaji, con i kanji attivabili nelle impostazioni (anche per i venti e i limiti).
+- **Layout adattivo**: le dimensioni derivano dallo spazio disponibile, con `FittedBox` sui blocchi. È provato a 1280×800 e su telefono in orizzontale (800×380 e 844×390).
+- **Test**:
+  - i widget test giocano mani intere bot contro bot sul tavolo vero, a entrambe le dimensioni, e falliscono su qualsiasi overflow o eccezione;
+  - `flutter test test/tool/shot_test.dart --update-goldens` (tag `shot`, escluso di default) salva in `/tmp` le schermate del tavolo per un controllo a occhio.
+- **Limiti noti**:
+  - le impostazioni non sono ancora salvate su disco (arrivano con il profilo in fase 9);
+  - "riduci movimento" per ora disattiva solo le animazioni del tema, perché il tavolo non ne ha altre;
+  - niente timer per turno in solo (arriva con la LAN in fase 5);
+  - le dimensioni delle tessere non si possono ancora regolare a mano.

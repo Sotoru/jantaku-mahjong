@@ -13,6 +13,11 @@ dependencies:
   material_ui: ^1.1.0
   flutter_riverpod: ^3.5.0
   jantaku_engine: any
+  jantaku_ai: any
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
@@ -21,5 +26,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/tiles/

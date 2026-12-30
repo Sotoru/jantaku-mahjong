@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jantaku_ai/jantaku_ai.dart';
+import 'package:jantaku_engine/jantaku_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../game/controller.dart';
+import '../l10n/app_localizations.dart';
+import '../settings.dart';
+import 'labels.dart';
+import 'table.dart';
+
+class MenuScreen extends ConsumerWidget {
+  const MenuScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final s = ref.watch(settingsProvider);
+    final set = ref.read(settingsProvider.notifier).update;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.appTitle)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              FilledButton.icon(
+                icon: const Icon(Icons.play_arrow),
+                label: Text(l.newGame),
+                onPressed: () {
+                  ref.read(gameProvider.notifier).start();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TableScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              Text(l.settings, style: Theme.of(context).textTheme.titleMedium),
+              _choice<BotLevel>(
+                l.botLevel,
+                s.level,
+                BotLevel.values,
+                (b) => levelName(l, b),
+                (v) => set((x) => x.copyWith(level: v)),
+              ),
+              _choice<GameLength>(
+                l.gameLength,
+                s.length,
+                GameLength.values,
+                (g) => g == GameLength.tonpuusen ? l.tonpuusen : l.hanchan,
+                (v) => set((x) => x.copyWith(length: v)),
+              ),
+              _choice<BotSpeed>(
+                l.botSpeed,
+                s.speed,
+                BotSpeed.values,
+                (b) => switch (b) {
+                  BotSpeed.fast => l.speedFast,
+                  BotSpeed.normal => l.speedNormal,
+                  BotSpeed.slow => l.speedSlow,
+                },
+                (v) => set((x) => x.copyWith(speed: v)),
+              ),
+              _choice<Lang>(
+                l.language,
+                s.lang,
+                Lang.values,
+                (g) => switch (g) {
+                  Lang.system => l.langSystem,
+                  Lang.it => 'Italiano',
+                  Lang.en => 'English',
+                },
+                (v) => set((x) => x.copyWith(lang: v)),
+              ),
+              SwitchListTile(
+                title: Text(l.showKanji),
+                value: s.kanji,
+                onChanged: (v) => set((x) => x.copyWith(kanji: v)),
+              ),
+              SwitchListTile(
+                title: Text(l.reduceMotion),
+                value: s.reduceMotion,
+                onChanged: (v) => set((x) => x.copyWith(reduceMotion: v)),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l.keyboardHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _choice<T>(
+    String title,
+    T value,
+    List<T> values,
+    String Function(T) label,
+    ValueChanged<T> onChanged,
+  ) => ListTile(
+    title: Text(title),
+    trailing: DropdownButton<T>(
+      value: value,
+      items: [
+        for (final v in values)
+          DropdownMenuItem(value: v, child: Text(label(v))),
+      ],
+      onChanged: (v) => v == null ? null : onChanged(v),
+    ),
+  );
+}
