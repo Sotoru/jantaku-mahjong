@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # The web build must not contain the previous bundle (it is an app asset too).
 rm -f assets/web/web.zip
-flutter build web --release --base-href /
+# MSYS_NO_PATHCONV: Git Bash on Windows would turn "/" into its install path.
+MSYS_NO_PATHCONV=1 flutter build web --release --base-href /
 rm -rf build/web/assets/assets/web
 if [ "${ZIP:-zip}" = 7z ]; then
   (cd build/web && 7z a -tzip ../../assets/web/web.zip . '-xr!*.symbols' >/dev/null)
