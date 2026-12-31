@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'hand_end.dart';
 import 'labels.dart';
+import 'menu.dart' show SettingsScreen;
 import 'tile.dart';
 import 'tutor.dart';
 
@@ -227,6 +228,13 @@ class _TableScreenState extends ConsumerState<TableScreen> {
             ),
           ),
           Text(l.tilesLeft(v.tilesLeft), style: style),
+          IconButton(
+            icon: const Icon(Icons.settings, color: Colors.white70),
+            tooltip: l.settings,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            ),
+          ),
         ],
       ),
     );

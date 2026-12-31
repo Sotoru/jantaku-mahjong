@@ -21,127 +21,184 @@ class MenuScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final s = ref.watch(settingsProvider);
+    final theme = Theme.of(context);
     final set = ref.read(settingsProvider.notifier).update;
+    void play() =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const TableScreen()));
     return Scaffold(
-      appBar: AppBar(title: Text(l.appTitle)),
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: l.settings,
+            onPressed: () => _push(context, const SettingsScreen()),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
-              FutureBuilder(
-                future: GameController.hasSaved(),
-                builder: (context, saved) => saved.data ?? false
-                    ? Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: FilledButton.icon(
-                          icon: const Icon(Icons.restore),
-                          label: Text(l.resumeGame),
-                          onPressed: () async {
-                            final nav = Navigator.of(context);
-                            await ref.read(gameProvider.notifier).resumeSaved();
-                            nav.push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const TableScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              FilledButton.icon(
-                icon: const Icon(Icons.play_arrow),
-                label: Text(l.solo),
-                onPressed: () {
-                  ref.read(gameProvider.notifier).startSolo();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const TableScreen(),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                icon: const Icon(Icons.school),
-                label: Text(l.guidedGame),
-                onPressed: () {
-                  set((x) => x.copyWith(assist: Assist.guided));
-                  ref.read(gameProvider.notifier).startSolo();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const TableScreen(),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                icon: const Icon(Icons.military_tech),
-                label: Text(switch (campaignTitle(
-                  ref.watch(profileProvider).campaign,
-                )) {
-                  final t? => '${l.campaign} · $t',
-                  null => l.campaign,
-                }),
-                onPressed: () => _push(context, const CampaignScreen()),
-              ),
-              const SizedBox(height: 16),
-              Text(l.learn, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.menu_book),
-                      label: Text(l.academy),
-                      onPressed: () => _push(context, const AcademyScreen()),
-                    ),
-                  ),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.extension),
-                      label: Text(l.puzzles),
-                      onPressed: () => _push(context, const PuzzleMenuScreen()),
-                    ),
-                  ),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.translate),
-                      label: Text(l.glossary),
-                      onPressed: () => _push(context, const GlossaryScreen()),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.query_stats),
-                label: Text(l.data),
-                onPressed: () => _push(context, const DataScreen()),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.wifi_tethering),
-                label: Text(l.hostGame),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const HostScreen()),
+              Text(
+                l.appTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.displaySmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.login),
-                label: Text(l.joinGame),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const JoinScreen()),
+              const SizedBox(height: 4),
+              Text(
+                l.tagline,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 24),
-              Text(l.settings, style: Theme.of(context).textTheme.titleMedium),
+              _section(context, l.play, [
+                FutureBuilder(
+                  future: GameController.hasSaved(),
+                  builder: (context, saved) => saved.data ?? false
+                      ? FilledButton.icon(
+                          icon: const Icon(Icons.restore),
+                          label: Text(l.resumeGame),
+                          onPressed: () async {
+                            await ref.read(gameProvider.notifier).resumeSaved();
+                            play();
+                          },
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    textStyle: theme.textTheme.titleMedium,
+                  ),
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text(l.solo),
+                  onPressed: () {
+                    ref.read(gameProvider.notifier).startSolo();
+                    play();
+                  },
+                ),
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.school),
+                  label: Text(l.guidedGame),
+                  onPressed: () {
+                    set((x) => x.copyWith(assist: Assist.guided));
+                    ref.read(gameProvider.notifier).startSolo();
+                    play();
+                  },
+                ),
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.military_tech),
+                  label: Text(switch (campaignTitle(
+                    ref.watch(profileProvider).campaign,
+                  )) {
+                    final t? => '${l.campaign} · $t',
+                    null => l.campaign,
+                  }),
+                  onPressed: () => _push(context, const CampaignScreen()),
+                ),
+              ]),
+              _section(context, l.learn, [
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.menu_book),
+                        label: Text(l.academy),
+                        onPressed: () => _push(context, const AcademyScreen()),
+                      ),
+                    ),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.extension),
+                        label: Text(l.puzzles),
+                        onPressed: () =>
+                            _push(context, const PuzzleMenuScreen()),
+                      ),
+                    ),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.translate),
+                        label: Text(l.glossary),
+                        onPressed: () => _push(context, const GlossaryScreen()),
+                      ),
+                    ),
+                  ],
+                ),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.query_stats),
+                  label: Text(l.data),
+                  onPressed: () => _push(context, const DataScreen()),
+                ),
+              ]),
+              _section(context, l.localNetwork, [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.wifi_tethering),
+                  label: Text(l.hostGame),
+                  onPressed: () => _push(context, const HostScreen()),
+                ),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.login),
+                  label: Text(l.joinGame),
+                  onPressed: () => _push(context, const JoinScreen()),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Text(
+                l.keyboardHint,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _section(BuildContext context, String title, List<Widget> children) =>
+      Card.outlined(
+        margin: const EdgeInsets.only(bottom: 16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ...children,
+            ],
+          ),
+        ),
+      );
+}
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final s = ref.watch(settingsProvider);
+    final set = ref.read(settingsProvider.notifier).update;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.settings)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: [
               _choice<BotLevel>(
                 l.botLevel,
                 s.level,
@@ -243,11 +300,6 @@ class MenuScreen extends ConsumerWidget {
                   children: [const SizedBox(height: 12), Text(l.credits)],
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                l.keyboardHint,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
             ],
           ),
         ),
@@ -265,10 +317,6 @@ class MenuScreen extends ConsumerWidget {
           onChanged: onChanged,
         ),
       );
-
-  void _push(BuildContext context, Widget screen) =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Widget _choice<T>(
     String title,
@@ -288,3 +336,6 @@ class MenuScreen extends ConsumerWidget {
     ),
   );
 }
+
+void _push(BuildContext context, Widget screen) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));

@@ -1567,6 +1567,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tile size'**
   String get tileSize;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @localNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Local network'**
+  String get localNetwork;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese riichi mahjong'**
+  String get tagline;
 }
 
 class _AppLocalizationsDelegate

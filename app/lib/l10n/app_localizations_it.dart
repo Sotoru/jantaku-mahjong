@@ -850,4 +850,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tileSize => 'Dimensione delle tessere';
+
+  @override
+  String get play => 'Gioca';
+
+  @override
+  String get localNetwork => 'Rete locale';
+
+  @override
+  String get tagline => 'Riichi mahjong giapponese';
 }

@@ -848,4 +848,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tileSize => 'Tile size';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get localNetwork => 'Local network';
+
+  @override
+  String get tagline => 'Japanese riichi mahjong';
 }

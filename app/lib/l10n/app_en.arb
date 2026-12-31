@@ -541,5 +541,8 @@
   "about": "About and credits",
   "legalese": "© 2026 Sotoru · MIT OR Apache-2.0\nNot affiliated with SEGA or the Yakuza / Ryu ga Gotoku series.",
   "credits": "Tiles: riichi-mahjong-tiles by FluffyStuff (CC0).\nVoices: VOICEVOX:玄野武宏, VOICEVOX:青山龍星, VOICEVOX:白上虎太郎, VOICEVOX:四国めたん.\nSound effects and music: made for Jantaku Mahjong (CC0).\nScoring checked against the mahjong Python library (MIT).",
-  "tileSize": "Tile size"
+  "tileSize": "Tile size",
+  "play": "Play",
+  "localNetwork": "Local network",
+  "tagline": "Japanese riichi mahjong"
 }
