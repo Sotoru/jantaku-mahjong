@@ -850,6 +850,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tileSize => 'Tile size';
 
   @override
+  String get twoRowHand => 'Hand on two rows in portrait';
+
+  @override
+  String get tileLabels => 'Show tile names';
+
+  @override
+  String get portraitTable => 'Optimise for portrait';
+
+  @override
+  String get portraitTableHint =>
+      'Every player\'s discards upright, one row each';
+
+  @override
   String get tagline => 'Japanese riichi mahjong';
 
   @override

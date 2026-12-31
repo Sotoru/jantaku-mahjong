@@ -852,6 +852,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tileSize => 'Dimensione delle tessere';
 
   @override
+  String get twoRowHand => 'Mano su due righe in verticale';
+
+  @override
+  String get tileLabels => 'Mostra il nome delle tessere';
+
+  @override
+  String get portraitTable => 'Ottimizza per il verticale';
+
+  @override
+  String get portraitTableHint =>
+      'Gli scarti di tutti dritti, una riga per giocatore';
+
+  @override
   String get tagline => 'Riichi mahjong giapponese';
 
   @override

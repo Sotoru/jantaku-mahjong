@@ -1568,6 +1568,30 @@ abstract class AppLocalizations {
   /// **'Tile size'**
   String get tileSize;
 
+  /// No description provided for @twoRowHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand on two rows in portrait'**
+  String get twoRowHand;
+
+  /// No description provided for @tileLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tile names'**
+  String get tileLabels;
+
+  /// No description provided for @portraitTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimise for portrait'**
+  String get portraitTable;
+
+  /// No description provided for @portraitTableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every player\'s discards upright, one row each'**
+  String get portraitTableHint;
+
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:

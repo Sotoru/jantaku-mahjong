@@ -34,6 +34,9 @@ class Settings {
     this.voices = true,
     this.haptics = true,
     this.tileScale = 1.0,
+    this.twoRowHand = true,
+    this.tileLabels = false,
+    this.portraitTable = false,
   });
 
   final Lang lang;
@@ -51,6 +54,16 @@ class Settings {
   /// Multiplies the tile size the table picks for the screen.
   final double tileScale;
 
+  /// Portrait screens split the hand over two rows for bigger tiles.
+  final bool twoRowHand;
+
+  /// A small name in the corner of every face-up tile, for beginners.
+  final bool tileLabels;
+
+  /// Portrait screens list every seat as an upright row instead of the
+  /// square table with rotated rivers.
+  final bool portraitTable;
+
   Map<String, Object?> toJson() => {
     'lang': lang.name,
     'kanji': kanji,
@@ -64,6 +77,9 @@ class Settings {
     'voices': voices,
     'haptics': haptics,
     'tileScale': tileScale,
+    'twoRowHand': twoRowHand,
+    'tileLabels': tileLabels,
+    'portraitTable': portraitTable,
   };
 
   /// Unknown or missing values fall back to the defaults, so older or newer
@@ -89,6 +105,9 @@ class Settings {
       tileScale: j['tileScale'] is num
           ? (j['tileScale'] as num).toDouble().clamp(0.8, 1.4)
           : d.tileScale,
+      twoRowHand: j['twoRowHand'] as bool? ?? d.twoRowHand,
+      tileLabels: j['tileLabels'] as bool? ?? d.tileLabels,
+      portraitTable: j['portraitTable'] as bool? ?? d.portraitTable,
     );
   }
 
@@ -105,6 +124,9 @@ class Settings {
     bool? voices,
     bool? haptics,
     double? tileScale,
+    bool? twoRowHand,
+    bool? tileLabels,
+    bool? portraitTable,
   }) => Settings(
     lang: lang ?? this.lang,
     kanji: kanji ?? this.kanji,
@@ -118,6 +140,9 @@ class Settings {
     voices: voices ?? this.voices,
     haptics: haptics ?? this.haptics,
     tileScale: tileScale ?? this.tileScale,
+    twoRowHand: twoRowHand ?? this.twoRowHand,
+    tileLabels: tileLabels ?? this.tileLabels,
+    portraitTable: portraitTable ?? this.portraitTable,
   );
 }
 

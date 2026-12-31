@@ -30,11 +30,14 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Safari's toolbars and the area around the canvas: feltEdge in lib/ui/menu.dart. -->
+  <meta name="theme-color" content="#14532D">
+  <style>html, body { background: #14532D; }</style>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Jantaku Mahjong">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 

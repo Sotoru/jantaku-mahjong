@@ -11,7 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'hand_end.dart';
 import 'labels.dart';
-import 'menu.dart' show SettingsScreen;
+import 'menu.dart' show SettingsScreen, feltDark, feltEdge, gold;
 import 'tile.dart';
 import 'tutor.dart';
 
@@ -48,7 +48,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final l = AppLocalizations.of(context);
     if (snap == null || snap.view == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF14532D),
+        backgroundColor: feltEdge,
         body: Center(
           child: (snap?.client.disconnected ?? false) && !snap!.migrating
               ? Text(
@@ -69,7 +69,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF14532D),
+        backgroundColor: feltEdge,
         body: SafeArea(
           child: KeyboardListener(
             focusNode: _focus,
@@ -160,27 +160,50 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                 box.maxWidth >= 1000
             ? 300
             : 0);
-    final handW = min(width / 19 * scale, box.maxHeight / 7).clamp(18.0, 64.0);
+    // Portrait: badge and melds move above the hand, freeing its row.
+    final portrait = box.maxWidth < box.maxHeight;
+    final twoRows =
+        portrait && ref.watch(settingsProvider.select((s) => s.twoRowHand));
+    final wide = box.maxWidth > box.maxHeight * 1.6;
+    final handW = min(
+      width / (twoRows ? 9 : (portrait ? 15 : 19)) * scale,
+      box.maxHeight / 7,
+    ).clamp(18.0, 64.0);
     final riverW = (box.biggest.shortestSide / 22 * scale).clamp(12.0, 36.0);
     final opp = (riverW * 0.9).clamp(10.0, 24.0);
     final assist = ref.watch(settingsProvider.select((s) => s.assist));
     final tutor = assist != Assist.off && snap.seat >= 0;
     final side = tutor && box.maxWidth >= 1000;
+    final upright =
+        portrait && ref.watch(settingsProvider.select((s) => s.portraitTable));
     final table = Column(
       children: [
         _topBar(context, v, l, kanji),
-        Expanded(
-          child: Row(
-            children: [
-              _sideSeat(v, _rel(3), opp, quarter: 1),
-              Expanded(child: _center(v, me, riverW, l, kanji)),
-              _sideSeat(v, _rel(1), opp, quarter: 3),
-            ],
+        if (upright)
+          Expanded(child: _uprightTable(v, me, width, l))
+        else
+          Expanded(
+            child: Row(
+              children: [
+                _sideSeat(v, _rel(3), opp, quarter: 1),
+                Expanded(
+                  child: _center(
+                    v,
+                    me,
+                    riverW,
+                    l,
+                    kanji,
+                    wide: wide,
+                    tall: portrait,
+                  ),
+                ),
+                _sideSeat(v, _rel(1), opp, quarter: 3),
+              ],
+            ),
           ),
-        ),
         if (tutor && !side) TutorStrip(snap: snap),
         _actions(snap, l),
-        _hand(snap, handW),
+        _hand(snap, handW, portrait: portrait, twoRows: twoRows),
       ],
     );
     if (!side) return table;
@@ -196,6 +219,158 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     );
   }
 
+  /// Portrait option: one upright panel per seat, in turn order after the
+  /// player (right, across, left), then the player's own river beside the
+  /// dora. Nothing is rotated, so every discard reads the same way. Each bot
+  /// panel is flush right with its seat label on the edge; the river grows
+  /// leftwards towards its calls.
+  Widget _uprightTable(TableView v, int me, double width, AppLocalizations l) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          const label = 56.0, pad = 6.0, gap = 6.0;
+          final riverH = 4 / 3 * 1.12 * 3.2;
+          // Height, not width, is the limit on phones: four rivers stacked.
+          final w = min(
+            (box.maxHeight - 4 * (2 * pad + 2) - 3 * gap) / (4 * riverH),
+            (width - 16 - label - 3 * pad - 24) / 7.4,
+          ).clamp(8.0, 40.0);
+          final kanji = ref.read(settingsProvider).kanji;
+          Widget panel(int s, List<Widget> children) {
+            final active = v.turn == s && !v.ended;
+            final wind = v.seatWind(s);
+            return Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.all(pad),
+                decoration: BoxDecoration(
+                  color: active
+                      ? Colors.black.withValues(alpha: 0.28)
+                      : Colors.black.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: active
+                        ? Colors.orangeAccent
+                        : (wind == 0
+                              ? Colors.redAccent.withValues(alpha: 0.5)
+                              : Colors.white12),
+                    width: active ? 2 : 1,
+                  ),
+                ),
+                child: Row(spacing: pad, children: children),
+              ),
+            );
+          }
+
+          Widget seatLabel(int s) {
+            final wind = v.seatWind(s);
+            final name = _names.length == 4 && _names[s].isNotEmpty
+                ? _names[s]
+                : seatName(l, s);
+            return SizedBox(
+              width: label,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 2,
+                  children: [
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundColor: wind == 0 ? Colors.redAccent : feltDark,
+                      child: Text(
+                        kanji ? windKanji[wind] : windName(l, wind)[0],
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      v.scores.isEmpty ? '' : '${v.scores[s]}',
+                      style: const TextStyle(
+                        color: Colors.amberAccent,
+                        fontSize: 12,
+                      ),
+                    ),
+                    if (v.isRiichi(s))
+                      Container(
+                        width: 28,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 3,
+                          height: 3,
+                          decoration: const BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    if (_assisted.length == 4 && _assisted[s])
+                      Tooltip(
+                        message: l.usesAssist,
+                        child: const Icon(
+                          Icons.school,
+                          size: 14,
+                          color: Colors.lightBlueAccent,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          Widget calls(int s) => Expanded(
+            child: v.melds[s].isEmpty
+                ? const SizedBox.shrink()
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: _melds(v, s, w * 0.8),
+                  ),
+          );
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Column(
+              spacing: gap,
+              children: [
+                for (final o in [1, 2, 3])
+                  panel(_rel(o), [
+                    calls(_rel(o)),
+                    _river(v, _rel(o), w),
+                    seatLabel(_rel(o)),
+                  ]),
+                panel(me, [
+                  _river(v, me, w),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _dora(v, w, l),
+                    ),
+                  ),
+                ]),
+              ],
+            ),
+          );
+        },
+      );
+
   /// Guided mode: the move the tutor suggests, to mark on the table.
   Command? _suggested(GameSnapshot snap) =>
       ref.read(settingsProvider).assist == Assist.guided
@@ -208,26 +383,112 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     AppLocalizations l,
     bool kanji,
   ) {
-    final style = Theme.of(context).textTheme.labelLarge
-        ?.copyWith(color: Colors.white);
+    final t = Theme.of(context).textTheme.labelLarge;
+    final count = t?.copyWith(
+      color: Colors.white,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    // Compact chips: a stick or tile glyph plus a number, with the full
+    // wording in the tooltip and for screen readers.
+    Widget chip(String full, Widget glyph, String n) => Tooltip(
+      message: full,
+      child: Semantics(
+        label: full,
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.black26,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              glyph,
+              Text(n, style: count),
+            ],
+          ),
+        ),
+      ),
+    );
+    // Point sticks as on a real table: honba has dots, riichi a red one.
+    Widget stick({required bool riichi}) => Container(
+      width: 18,
+      height: 5,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(2),
+      ),
+      alignment: Alignment.center,
+      child: riichi
+          ? Container(
+              width: 3,
+              height: 3,
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 2,
+              children: [
+                for (var i = 0; i < 4; i++)
+                  Container(width: 1.5, height: 1.5, color: Colors.black54),
+              ],
+            ),
+    );
+    final wall = Container(
+      width: 9,
+      height: 12,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF6E9),
+        borderRadius: BorderRadius.circular(2),
+        border: const Border(
+          bottom: BorderSide(color: Color(0xFF1E6B3A), width: 2),
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Row(
+        spacing: 6,
         children: [
           IconButton(
             icon: const Icon(Icons.close, color: Colors.white70),
             tooltip: l.quit,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
-          Expanded(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: gold,
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Text(
-              '${l.round(windName(l, v.roundWind, kanji: kanji), v.dealer + 1)}'
-              ' · ${l.honba(v.honba)} · ${l.sticks(v.riichiSticks)}',
-              style: style,
-              overflow: TextOverflow.ellipsis,
+              l.round(windName(l, v.roundWind, kanji: kanji), v.dealer + 1),
+              style: t?.copyWith(color: feltDark, fontWeight: FontWeight.w800),
             ),
           ),
-          Text(l.tilesLeft(v.tilesLeft), style: style),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                spacing: 6,
+                children: [
+                  chip(l.honba(v.honba), stick(riichi: false), '${v.honba}'),
+                  chip(
+                    l.sticks(v.riichiSticks),
+                    stick(riichi: true),
+                    '${v.riichiSticks}',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          chip(l.tilesLeft(v.tilesLeft), wall, '${v.tilesLeft}'),
           IconButton(
             icon: const Icon(Icons.settings, color: Colors.white70),
             tooltip: l.settings,
@@ -316,8 +577,10 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     int me,
     double w,
     AppLocalizations l,
-    bool kanji,
-  ) => Column(
+    bool kanji, {
+    required bool wide,
+    required bool tall,
+  }) => Column(
     children: [
       FittedBox(
         child: Row(
@@ -329,51 +592,94 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         child: FittedBox(
           child: Padding(
             padding: const EdgeInsets.all(4),
-            child: Column(
-              spacing: 6,
-              children: [
-                RotatedBox(quarterTurns: 2, child: _river(v, _rel(2), w)),
-                Row(
-                  spacing: 6,
-                  children: [
-                    RotatedBox(quarterTurns: 1, child: _river(v, _rel(3), w)),
-                    _dora(v, w, l),
-                    RotatedBox(quarterTurns: 3, child: _river(v, _rel(1), w)),
-                  ],
-                ),
-                _river(v, me, w),
-              ],
-            ),
+            child: wide
+                // Short landscape screens: side rivers flank the stack, so the
+                // table is ~11 tiles tall instead of ~17 and tiles stay bigger.
+                ? Row(
+                    spacing: 6,
+                    children: [
+                      RotatedBox(quarterTurns: 1, child: _river(v, _rel(3), w)),
+                      Column(
+                        spacing: 6,
+                        children: [
+                          RotatedBox(
+                            quarterTurns: 2,
+                            child: _river(v, _rel(2), w),
+                          ),
+                          _dora(v, w, l),
+                          _river(v, me, w),
+                        ],
+                      ),
+                      RotatedBox(quarterTurns: 3, child: _river(v, _rel(1), w)),
+                    ],
+                  )
+                : Column(
+                    spacing: 6,
+                    children: [
+                      RotatedBox(quarterTurns: 2, child: _river(v, _rel(2), w)),
+                      Row(
+                        spacing: 6,
+                        children: [
+                          RotatedBox(
+                            quarterTurns: 1,
+                            child: _river(v, _rel(3), w),
+                          ),
+                          // Narrow portrait screens: dora gets its own row.
+                          if (!tall) _dora(v, w, l),
+                          RotatedBox(
+                            quarterTurns: 3,
+                            child: _river(v, _rel(1), w),
+                          ),
+                        ],
+                      ),
+                      if (tall) _dora(v, w, l, big: true),
+                      _river(v, me, w),
+                    ],
+                  ),
           ),
         ),
       ),
     ],
   );
 
-  Widget _dora(TableView v, double w, AppLocalizations l) => Container(
-    padding: const EdgeInsets.all(6),
-    decoration: BoxDecoration(
-      color: Colors.black26,
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(l.dora, style: const TextStyle(color: Colors.white70)),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < 5; i++)
-              TileView(
-                i < v.doraIndicators.length ? v.doraIndicators[i] : null,
-                width: w,
-                faceDown: i >= v.doraIndicators.length,
-              ),
-          ],
-        ),
-      ],
-    ),
-  );
+  /// Dora indicators; [big] on portrait, where the centre has room to spare
+  /// and they matter all hand. Short landscape screens keep them river-sized.
+  Widget _dora(TableView v, double w, AppLocalizations l, {bool big = false}) {
+    final d = big ? w * 1.4 : w;
+    return Container(
+      padding: EdgeInsets.all(d * 0.25),
+      decoration: BoxDecoration(
+        color: Colors.black26,
+        borderRadius: BorderRadius.circular(d * 0.25),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: d * 0.15,
+        children: [
+          Text(
+            l.dora,
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: d * 0.55,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: d * 0.06,
+            children: [
+              for (var i = 0; i < 5; i++)
+                TileView(
+                  i < v.doraIndicators.length ? v.doraIndicators[i] : null,
+                  width: d,
+                  faceDown: i >= v.doraIndicators.length,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   /// Six discards per row; the riichi tile lies sideways, called ones fade.
   Widget _river(TableView v, int s, double w) {
@@ -465,7 +771,12 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     return [...rest, ?draw];
   }
 
-  Widget _hand(GameSnapshot snap, double w) {
+  Widget _hand(
+    GameSnapshot snap,
+    double w, {
+    required bool portrait,
+    required bool twoRows,
+  }) {
     final v = snap.view!;
     final hand = _handOrder(v);
     final drawn = v.turn == v.seat && v.lastDraw != null;
@@ -476,37 +787,67 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               ? hand.length - 1
               : hand.indexWhere((t) => t.kind == hint.tile.kind))
         : -1;
+    Widget tile(int i, Tile t) => GestureDetector(
+      onTap: () => _tapTile(snap, i),
+      child: TileView(
+        t,
+        width: w,
+        raised: _selected == i,
+        highlight: i == hintAt,
+        dim:
+            snap.legal.any((c) => c is Discard) &&
+            _discardsFor(snap, t).where((d) => d.riichi == _riichiMode).isEmpty,
+      ),
+    );
+    List<Widget> tiles(int from, int to) => [
+      for (var i = from; i < to; i++) ...[
+        if (drawn && i == hand.length - 1) SizedBox(width: w * 0.4),
+        tile(i, hand[i]),
+      ],
+    ];
+    final split = twoRows
+        ? handSplit(drawn ? hand.sublist(0, hand.length - 1) : hand)
+        : hand.length;
+    final row = twoRows
+        ? Column(
+            spacing: 4,
+            children: [
+              FittedBox(child: Row(children: tiles(0, split))),
+              FittedBox(child: Row(children: tiles(split, hand.length))),
+            ],
+          )
+        : FittedBox(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (!portrait) ...[
+                  _badge(v, _me, vertical: true),
+                  const SizedBox(width: 8),
+                ],
+                ...tiles(0, hand.length),
+                if (!portrait) ...[
+                  SizedBox(width: w * 0.5),
+                  _melds(v, _me, w * 0.8),
+                ],
+              ],
+            ),
+          );
     return Padding(
       padding: EdgeInsets.fromLTRB(8, w * 0.35, 8, 4),
-      child: FittedBox(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _badge(v, _me, vertical: true),
-            const SizedBox(width: 8),
-            for (final (i, t) in hand.indexed) ...[
-              if (drawn && i == hand.length - 1) SizedBox(width: w * 0.4),
-              GestureDetector(
-                onTap: () => _tapTile(snap, i),
-                child: TileView(
-                  t,
-                  width: w,
-                  raised: _selected == i,
-                  highlight: i == hintAt,
-                  dim:
-                      snap.legal.any((c) => c is Discard) &&
-                      _discardsFor(
-                        snap,
-                        t,
-                      ).where((d) => d.riichi == _riichiMode).isEmpty,
+      child: portrait
+          ? Column(
+              spacing: 4,
+              children: [
+                FittedBox(
+                  child: Row(
+                    spacing: 8,
+                    children: [_badge(v, _me), _melds(v, _me, w * 0.8)],
+                  ),
                 ),
-              ),
-            ],
-            SizedBox(width: w * 0.5),
-            _melds(v, _me, w * 0.8),
-          ],
-        ),
-      ),
+                row,
+              ],
+            )
+          : row,
     );
   }
 
@@ -570,16 +911,22 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     }
     final pass = snap.legal.whereType<Pass>().firstOrNull;
     if (pass != null) add(l.actPass, pass, primary: false);
+    // Several chi options can outgrow a phone: scroll instead of clipping.
     return SizedBox(
       height: 44,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 8,
-        children: [
-          if (_riichiMode)
-            Text(l.riichiPick, style: const TextStyle(color: Colors.white)),
-          ...buttons,
-        ],
+      child: Center(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            spacing: 8,
+            children: [
+              if (_riichiMode)
+                Text(l.riichiPick, style: const TextStyle(color: Colors.white)),
+              ...buttons,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -690,4 +1037,21 @@ class _TurnClockState extends State<_TurnClock> {
       label: Text(inReserve ? '+$secs' : '$secs'),
     );
   }
+}
+
+/// Where the first row of a two-row hand ends, given the sorted [hand]
+/// without the drawn tile. Prefers a change of suit near the middle so runs
+/// stay on one row; otherwise splits evenly. The drawn tile goes on the
+/// second row, so the first row takes the extra tile.
+int handSplit(List<Tile> hand) {
+  final n = hand.length;
+  final mid = (n + 1) ~/ 2;
+  if (n < 6) return n;
+  for (final d in [0, 1, -1]) {
+    final k = mid + d;
+    if (k > 0 && k < n && hand[k - 1].kind ~/ 9 != hand[k].kind ~/ 9) {
+      return k;
+    }
+  }
+  return mid;
 }

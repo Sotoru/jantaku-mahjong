@@ -18,6 +18,9 @@ import 'tile.dart';
 
 const felt = Color(0xFF1F4D2E);
 const feltDark = Color(0xFF12301C);
+
+/// The table green, also the page edges and the browser bars (web/index.html).
+const feltEdge = Color(0xFF14532D);
 const gold = Color(0xFFE8C468);
 
 /// The dark felt theme shared by every screen.
@@ -51,9 +54,10 @@ ThemeData jantakuTheme() {
 /// The felt gradient behind the menu.
 const feltGradient = BoxDecoration(
   gradient: RadialGradient(
-    center: Alignment(0, -0.6),
-    radius: 1.3,
-    colors: [Color(0xFF2C6A40), felt, feltDark],
+    // Reaches feltEdge before the top and bottom, so the notch and home
+    // indicator areas match the browser bars.
+    radius: 0.9,
+    colors: [Color(0xFF2C6A40), feltEdge],
   ),
 );
 
@@ -72,100 +76,104 @@ class MenuScreen extends ConsumerWidget {
     void play() => _push(context, const TableScreen());
     final rank = campaignTitle(ref.watch(profileProvider).campaign);
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: feltDark,
-        foregroundColor: gold,
-        tooltip: l.settings,
-        onPressed: () => _push(context, const SettingsScreen()),
-        child: const Icon(Icons.settings),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 32, 20, 96),
-              children: [
-                Center(child: _tileFan(58)),
-                const SizedBox(height: 16),
-                Text(
-                  'JANTAKU',
-                  textAlign: TextAlign.center,
-                  style: t.displayMedium?.copyWith(
-                    color: gold,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 8,
-                  ),
+      // No SafeArea: the list scrolls under the notch and home indicator
+      // instead of being clipped at their edge; the padding keeps it clear.
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: ListView(
+            padding:
+                const EdgeInsets.fromLTRB(20, 8, 20, 32) +
+                MediaQuery.paddingOf(context),
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  color: gold,
+                  tooltip: l.settings,
+                  onPressed: () => _push(context, const SettingsScreen()),
+                  icon: const Icon(Icons.settings),
                 ),
-                Text(
-                  '雀卓 · ${l.tagline}',
-                  textAlign: TextAlign.center,
-                  style: t.titleMedium?.copyWith(color: Colors.white70),
+              ),
+              Center(child: _tileFan(58)),
+              const SizedBox(height: 16),
+              Text(
+                'JANTAKU',
+                textAlign: TextAlign.center,
+                style: t.displayMedium?.copyWith(
+                  color: gold,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 8,
                 ),
-                const SizedBox(height: 28),
-                FutureBuilder(
-                  future: GameController.hasSaved(),
-                  builder: (context, saved) => _HeroCard(
-                    title: l.solo,
-                    subtitle:
-                        '${levelName(l, s.level)} · '
-                        '${s.length == GameLength.tonpuusen ? l.tonpuusen : l.hanchan}',
-                    onTap: () {
-                      ref.read(gameProvider.notifier).startSolo();
-                      play();
-                    },
-                    resumeLabel: saved.data ?? false ? l.resumeGame : null,
-                    onResume: () async {
-                      await ref.read(gameProvider.notifier).resumeSaved();
-                      play();
-                    },
-                  ),
+              ),
+              Text(
+                '雀卓 · ${l.tagline}',
+                textAlign: TextAlign.center,
+                style: t.titleMedium?.copyWith(color: Colors.white70),
+              ),
+              const SizedBox(height: 28),
+              FutureBuilder(
+                future: GameController.hasSaved(),
+                builder: (context, saved) => _HeroCard(
+                  title: l.solo,
+                  subtitle:
+                      '${levelName(l, s.level)} · '
+                      '${s.length == GameLength.tonpuusen ? l.tonpuusen : l.hanchan}',
+                  onTap: () {
+                    ref.read(gameProvider.notifier).startSolo();
+                    play();
+                  },
+                  resumeLabel: saved.data ?? false ? l.resumeGame : null,
+                  onResume: () async {
+                    await ref.read(gameProvider.notifier).resumeSaved();
+                    play();
+                  },
                 ),
-                const SizedBox(height: 12),
-                ModeGrid([
-                  ModeTile(
-                    icon: Icons.school,
-                    title: l.guidedGame,
-                    subtitle: l.guidedHint,
-                    onTap: () {
-                      set((x) => x.copyWith(assist: Assist.guided));
-                      ref.read(gameProvider.notifier).startSolo();
-                      play();
-                    },
-                  ),
-                  ModeTile(
-                    icon: Icons.menu_book,
-                    title: l.learn,
-                    subtitle: l.learnHint,
-                    onTap: () => _push(context, const LearnHubScreen()),
-                  ),
-                  ModeTile(
-                    icon: Icons.military_tech,
-                    title: l.campaign,
-                    subtitle: rank ?? l.campaignHint,
-                    onTap: () => _push(context, const CampaignScreen()),
-                  ),
-                  ModeTile(
-                    icon: Icons.groups,
-                    title: l.multiplayer,
-                    subtitle: l.multiplayerHint,
-                    onTap: () => _push(context, const MultiplayerScreen()),
-                  ),
-                ]),
-                const SizedBox(height: 12),
-                Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    leading: const Icon(Icons.query_stats, color: gold),
-                    title: Text(l.data),
-                    subtitle: Text(l.profileHint),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _push(context, const DataScreen()),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              ModeGrid([
+                ModeTile(
+                  icon: Icons.school,
+                  title: l.guidedGame,
+                  subtitle: l.guidedHint,
+                  onTap: () {
+                    set((x) => x.copyWith(assist: Assist.guided));
+                    ref.read(gameProvider.notifier).startSolo();
+                    play();
+                  },
                 ),
-              ],
-            ),
+                ModeTile(
+                  icon: Icons.menu_book,
+                  title: l.learn,
+                  subtitle: l.learnHint,
+                  onTap: () => _push(context, const LearnHubScreen()),
+                ),
+                ModeTile(
+                  icon: Icons.military_tech,
+                  title: l.campaign,
+                  subtitle: rank ?? l.campaignHint,
+                  onTap: () => _push(context, const CampaignScreen()),
+                ),
+                ModeTile(
+                  icon: Icons.groups,
+                  title: l.multiplayer,
+                  subtitle: l.multiplayerHint,
+                  onTap: () => _push(context, const MultiplayerScreen()),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  leading: const Icon(Icons.query_stats, color: gold),
+                  title: Text(l.data),
+                  subtitle: Text(l.profileHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _push(context, const DataScreen()),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -199,20 +207,19 @@ class HubScreen extends StatelessWidget {
   final List<ModeTile> tiles;
 
   @override
+  // The body starts below the app bar, so cards never scroll under the
+  // title; the bottom still runs under the home indicator.
   Widget build(BuildContext context) => Scaffold(
-    extendBodyBehindAppBar: true,
     appBar: AppBar(title: Text(title)),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              for (final t in tiles)
-                Padding(padding: const EdgeInsets.only(bottom: 12), child: t),
-            ],
-          ),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: ListView(
+          padding: const EdgeInsets.all(20) + MediaQuery.paddingOf(context),
+          children: [
+            for (final t in tiles)
+              Padding(padding: const EdgeInsets.only(bottom: 12), child: t),
+          ],
         ),
       ),
     ),
@@ -357,21 +364,24 @@ class _HeroCard extends StatelessWidget {
                         color: feltDark.withValues(alpha: 0.75),
                       ),
                     ),
+                    if (resumeLabel != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: feltDark,
+                            side: const BorderSide(color: feltDark),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          icon: const Icon(Icons.restore, size: 18),
+                          label: Text(resumeLabel!),
+                          onPressed: onResume,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (resumeLabel != null)
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: feltDark,
-                    foregroundColor: gold,
-                  ),
-                  icon: const Icon(Icons.restore),
-                  label: Text(resumeLabel!),
-                  onPressed: onResume,
-                )
-              else
-                const Icon(Icons.chevron_right, color: feltDark),
+              const Icon(Icons.chevron_right, color: feltDark),
             ],
           ),
         ),
@@ -509,6 +519,22 @@ class SettingsScreen extends ConsumerWidget {
                     label: '${(s.tileScale * 100).round()}%',
                     onChanged: (v) => set((x) => x.copyWith(tileScale: v)),
                   ),
+                ),
+                SwitchListTile(
+                  title: Text(l.twoRowHand),
+                  value: s.twoRowHand,
+                  onChanged: (v) => set((x) => x.copyWith(twoRowHand: v)),
+                ),
+                SwitchListTile(
+                  title: Text(l.portraitTable),
+                  subtitle: Text(l.portraitTableHint),
+                  value: s.portraitTable,
+                  onChanged: (v) => set((x) => x.copyWith(portraitTable: v)),
+                ),
+                SwitchListTile(
+                  title: Text(l.tileLabels),
+                  value: s.tileLabels,
+                  onChanged: (v) => set((x) => x.copyWith(tileLabels: v)),
                 ),
               ]),
               _section(context, l.settingsAudio, [

@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jantaku_engine/jantaku_engine.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../settings.dart';
 
 const _honors = ['Ton', 'Nan', 'Shaa', 'Pei', 'Haku', 'Hatsu', 'Chun'];
 
@@ -12,9 +15,16 @@ String tileAsset(Tile t) {
   return 'assets/tiles/$name.svg';
 }
 
+/// Short corner label: number and suit letter (3m, 5p, 7s), honours by
+/// their riichi names, which the table also uses for calls.
+String tileLabel(Tile t) {
+  final k = t.kind;
+  return k >= 27 ? _honors[k - 27] : '${k % 9 + 1}${'mps'[k ~/ 9]}';
+}
+
 /// A tile with a Flutter-drawn body: ivory face over a thick green back,
 /// like the Yakuza tables. [width] sets the size; the face is 3:4.
-class TileView extends StatelessWidget {
+class TileView extends ConsumerWidget {
   const TileView(
     this.tile, {
     super.key,
@@ -31,15 +41,48 @@ class TileView extends StatelessWidget {
   final bool faceDown, sideways, dim, raised, highlight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final h = width * 4 / 3;
+    final labels = ref.watch(settingsProvider.select((s) => s.tileLabels));
     final depth = width * 0.12;
     final radius = BorderRadius.circular(width * 0.12);
-    final face = faceDown || tile == null
+    final art = faceDown || tile == null
         ? null
         : Padding(
             padding: EdgeInsets.all(width * 0.06),
             child: SvgPicture.asset(tileAsset(tile!), fit: BoxFit.contain),
+          );
+    final face = art == null || !labels
+        ? art
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              art,
+              Align(
+                alignment: Alignment.bottomRight,
+                child: Container(
+                  margin: EdgeInsets.all(width * 0.04),
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+                  constraints: BoxConstraints(maxWidth: width * 0.9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xE6FBF6E9),
+                    borderRadius: BorderRadius.circular(width * 0.06),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tileLabel(tile!),
+                      style: TextStyle(
+                        fontSize: width * 0.28,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF12301C),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           );
     Widget body = Container(
       width: width,
