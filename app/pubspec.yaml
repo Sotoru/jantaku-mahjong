@@ -1,7 +1,7 @@
 name: jantaku_mahjong
 description: "Jantaku Mahjong: Japanese riichi mahjong, solo vs bots or LAN multiplayer."
 publish_to: none
-version: 1.0.0+10
+version: 1.0.1+11
 
 environment:
   sdk: ^3.14.0
