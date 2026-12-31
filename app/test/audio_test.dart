@@ -42,6 +42,18 @@ void main() {
     ]);
   });
 
+  test('the clock ticks once a second through its last seconds', () {
+    final now = DateTime(2026);
+    expect(tickTimes(now, now.add(const Duration(seconds: 20))), [
+      for (var s = 15; s <= 19; s++) Duration(seconds: s),
+    ]);
+    expect(tickTimes(now, now.add(const Duration(milliseconds: 2500))), [
+      const Duration(milliseconds: 500),
+      const Duration(milliseconds: 1500),
+    ]);
+    expect(tickTimes(now, now), isEmpty);
+  });
+
   test('every sound has its asset', () {
     for (final s in Sfx.values) {
       final f = s == Sfx.drawEnd ? 'draw_end' : s.name;
@@ -96,5 +108,23 @@ void main() {
     expect(audio.played, contains(Sfx.draw));
     g.quit();
     expect(audio.played.last, 'music off');
+  });
+
+  test('a hosted room with a timer schedules the last-seconds ticks', () async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final g = c.read(gameProvider.notifier);
+    await g.host(turnSeconds: 10);
+    while ((c.read(gameProvider)?.seat ?? -1) < 0) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    g.room!.start();
+    for (var i = 0; i < 300 && g.pendingTicks == 0; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    // Base 10 s plus the 20 s reserve: ticks for the final 5 seconds.
+    expect(g.pendingTicks, warnFor.inSeconds);
+    g.quit();
+    expect(g.pendingTicks, 0);
   });
 }

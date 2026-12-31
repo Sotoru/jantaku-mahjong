@@ -81,6 +81,13 @@ class GameController extends Notifier<GameSnapshot?> {
   bool _myTurn = false;
   late Audio _audio;
 
+  /// The turn clock being warned about, and its pending ticks.
+  Object? _warnedFor;
+  final _ticks = <Timer>[];
+
+  /// Clock ticks still to play on this turn.
+  int get pendingTicks => _ticks.where((t) => t.isActive).length;
+
   @override
   GameSnapshot? build() {
     _audio = ref.read(audioProvider);
@@ -356,6 +363,8 @@ class GameController extends Notifier<GameSnapshot?> {
     _verdicts.clear();
     _heardView = null;
     _heard = 0;
+    _warnedFor = null;
+    _stopTicks();
     _audio.music(false);
   }
 
@@ -469,6 +478,27 @@ class GameController extends Notifier<GameSnapshot?> {
     final mine = c.legal.isNotEmpty && !v.ended;
     if (mine && !_myTurn) a.haptic();
     _myTurn = mine;
+    _warn(c, mine);
+  }
+
+  /// Ticks through the last seconds of this player's own turn clock.
+  void _warn(RoomClient c, bool mine) {
+    final t = c.timer;
+    final clock = mine && t != null && t.seat == c.seat ? t : null;
+    if (identical(clock, _warnedFor)) return;
+    _warnedFor = clock;
+    _stopTicks();
+    if (clock == null) return;
+    for (final d in tickTimes(DateTime.now(), clock.end)) {
+      _ticks.add(Timer(d, () => _audio.sfx(Sfx.tick)));
+    }
+  }
+
+  void _stopTicks() {
+    for (final t in _ticks) {
+      t.cancel();
+    }
+    _ticks.clear();
   }
 
   /// In riichi with nothing to decide, the drawn tile goes by itself.

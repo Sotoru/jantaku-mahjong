@@ -262,6 +262,7 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
 ## Fase 10: note di implementazione
 - **Motore audio** (`app/lib/audio.dart`): `flutter_soloud`, avviato al primo suono. I browser concedono l'audio solo dopo un gesto, e ogni suono qui ne segue uno. Se non c'è un dispositivo audio (CI, alcune VM) il gioco resta muto senza errori. I test usano `SilentAudio`, che registra cosa avrebbe suonato.
 - **Suoni dagli eventi**: `cues(eventi, posto)` traduce i nuovi eventi del tavolo in effetti e voci. Si sente la propria pescata, ogni scarto, chiamata, riichi, vittoria e pareggio. Una vista ricostruita a metà mano (ripresa, riconnessione) non risuona tutto il log. Funziona allo stesso modo in solo, in LAN e da spettatore, perché passa da `RoomClient`.
+- **Tempo quasi scaduto**: negli ultimi 5 secondi del proprio turno (base più riserva) suona un tic al secondo, smette appena si gioca. Si sente solo chi è di turno e segue il volume degli effetti. C'è solo quando la stanza ha il timer (LAN).
 - **Voci**: riichi, pon, chi, kan, ron e tsumo, una voce per posto: 玄野武宏, 青山龍星, 白上虎太郎, 四国めたん. Le genera `tools/audio/voices.py` da un motore VOICEVOX locale in Docker. Si possono spegnere.
 - **Effetti e musica**: `tools/audio/synth.py` li sintetizza da zero, senza campioni né dipendenze, e li rilascia in CC0. Ci sono il clack delle tessere (pescata, scarto, chiamata), una campana per riichi, vittoria e pareggio, e un loop di 64 secondi in scala miyako-bushi (koto su bordone). La musica suona solo al tavolo, con dissolvenza in entrata e in uscita.
 - **Impostazioni**: volume degli effetti, volume della musica, voci sì/no, vibrazione al proprio turno (solo app native) e **dimensione delle tessere** (80–140%), che chiude un limite della fase 4. Tutto è salvato nel database.
@@ -272,5 +273,4 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - versione 1.0.0, che un test tiene uguale a `pubspec.yaml`.
 - **Limiti noti**:
   - le voci sono in giapponese e le stesse per ogni lingua dell'interfaccia;
-  - in LAN ogni dispositivo sente la propria vibrazione, ma non c'è un suono di "tempo quasi scaduto";
   - non è provato su dispositivi reali (iPhone, Android, Windows, Linux): nel browser di Orca il contesto audio parte e il tavolo funziona, ma il suono non si può ascoltare da qui.

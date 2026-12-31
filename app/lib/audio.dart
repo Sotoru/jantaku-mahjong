@@ -7,7 +7,7 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'settings.dart';
 
-enum Sfx { draw, discard, call, riichi, win, drawEnd, turn }
+enum Sfx { draw, discard, call, riichi, win, drawEnd, turn, tick }
 
 enum Voice { riichi, pon, chi, kan, ron, tsumo }
 
@@ -182,3 +182,13 @@ extension PlayCues on Audio {
     }
   }
 }
+
+/// How long before the turn runs out the clock starts ticking.
+const warnFor = Duration(seconds: 5);
+
+/// When to tick, one per second, for a turn ending at [end].
+List<Duration> tickTimes(DateTime now, DateTime end) => [
+  for (var s = warnFor.inSeconds; s >= 1; s--)
+    if (end.subtract(Duration(seconds: s)).isAfter(now))
+      end.subtract(Duration(seconds: s)).difference(now),
+];

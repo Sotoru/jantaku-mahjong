@@ -85,6 +85,9 @@ save('sfx/win.wav', mix(*[bell(note(s), 1.4, 3) for s in (12, 17, 19, 24, 29)],
                         at=[0, 0.09, 0.18, 0.27, 0.36]))
 save('sfx/draw_end.wav', mix(bell(note(7), 1.2, 3), bell(note(1), 1.5, 2.5), at=[0, 0.25]))
 save('sfx/turn.wav', bell(note(36), 0.25, 18, ((1, 1),)))
+# Last seconds of the turn: a dry wood-block tick, distinct from the tiles.
+save('sfx/tick.wav', mix(clack(rng, 0.04, pitch=1500, body=700, decay=110),
+                         bell(note(31), 0.12, 30, ((1, 1),))))
 
 # Music: a slow loop in the miyako-bushi scale (D Eb G A Bb), koto over a drone.
 # Bars repeat a seeded phrase so the loop sounds composed, not random.
