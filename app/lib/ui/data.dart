@@ -21,6 +21,7 @@ import '../settings.dart';
 import 'labels.dart';
 import 'tile.dart';
 import 'tutor.dart';
+import 'theme.dart';
 
 /// Stats, game history with replays, backup and sync.
 class DataScreen extends StatelessWidget {
@@ -52,7 +53,7 @@ class DataScreen extends StatelessWidget {
 
 Widget _narrow(Widget child) => Center(
   child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 720),
+    constraints: const BoxConstraints(maxWidth: Widths.wide),
     child: child,
   ),
 );
@@ -115,14 +116,16 @@ class _StatsTabState extends ConsumerState<_StatsTab> {
         final yaku = s.yaku.entries.toList()..sort((a, b) => b.value - a.value);
         return _narrow(
           ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Space.lg),
             children: [
               Wrap(
-                spacing: 16,
+                spacing: Space.lg,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (others.isNotEmpty)
                     DropdownButton<String>(
+                      underline: const SizedBox.shrink(),
+                      borderRadius: BorderRadius.circular(Radii.md),
                       value: _owner ?? me,
                       items: [
                         DropdownMenuItem(value: me, child: Text(l.you)),
@@ -132,6 +135,8 @@ class _StatsTabState extends ConsumerState<_StatsTab> {
                       onChanged: (v) => setState(() => _owner = v),
                     ),
                   DropdownButton<String?>(
+                    underline: const SizedBox.shrink(),
+                    borderRadius: BorderRadius.circular(Radii.md),
                     value: _mode,
                     items: [
                       DropdownMenuItem(value: null, child: Text(l.allModes)),
@@ -144,7 +149,7 @@ class _StatsTabState extends ConsumerState<_StatsTab> {
               ),
               if (s.hands == 0)
                 Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(Space.xl),
                   child: Text(l.noGames, textAlign: TextAlign.center),
                 )
               else ...[
@@ -168,7 +173,7 @@ class _StatsTabState extends ConsumerState<_StatsTab> {
                 _row(l.avgDealIn, '${s.avgDealIn}'),
                 if (s.grades.any((g) => g > 0))
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: Space.sm),
                     child: Text(
                       l.tutorSummary(
                         s.grades[0],
@@ -179,7 +184,7 @@ class _StatsTabState extends ConsumerState<_StatsTab> {
                     ),
                   ),
                 if (yaku.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Space.md),
                   Text(l.topYaku, style: theme.titleMedium),
                   for (final e in yaku.take(12))
                     _row(_yakuLabel(e.key, kanji), '${e.value}'),
@@ -193,7 +198,7 @@ class _StatsTabState extends ConsumerState<_StatsTab> {
   }
 
   Widget _row(String a, String b) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
+    padding: const EdgeInsets.symmetric(vertical: Space.xxs),
     child: Row(
       children: [
         Expanded(child: Text(a)),
@@ -485,10 +490,10 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                 builder: (context, box) {
                   final w = (box.maxWidth / 22).clamp(14.0, 32.0);
                   return ListView(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(Space.sm),
                     children: [
                       Wrap(
-                        spacing: 8,
+                        spacing: Space.sm,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(l.dora),
@@ -508,15 +513,15 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
               Container(
                 width: double.infinity,
                 color: gradeColor(verdict.grade),
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(Space.sm),
                 child: Text(
                   '${moveName(l, verdict.played)}: ${verdictText(l, verdict)}',
-                  style: const TextStyle(color: Colors.black),
+                  style: const TextStyle(color: Palette.feltDark),
                 ),
               ),
             if (_step == _log.length)
               Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(Space.sm),
                 child: Text(_resultText(l, widget.hand)),
               ),
             Slider(
@@ -571,12 +576,12 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
     final riichiAt = v.riichiAt[s];
     final riichiTile = riichiAt == null ? null : v.discards[riichiAt];
     return Card(
-      color: v.turn == s && !v.ended ? Colors.orange.shade50 : null,
+      color: v.turn == s && !v.ended ? Palette.wellStrong : null,
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(Space.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
+          spacing: Space.xs,
           children: [
             Text(
               '${windName(l, v.seatWind(s), kanji: kanji)} · '
@@ -587,7 +592,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
             ),
             if (v.seat == s)
               Wrap(
-                spacing: 1,
+                spacing: Space.joint,
                 children: [
                   for (final t in v.hand)
                     TileView(t, width: w, highlight: t == v.lastDraw),
@@ -600,7 +605,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
               )
             else if (v.melds[s].isNotEmpty)
               Wrap(
-                spacing: 1,
+                spacing: Space.joint,
                 children: [
                   for (final m in v.melds[s]) ...[
                     for (final t in m.tiles)
@@ -610,8 +615,8 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                 ],
               ),
             Wrap(
-              spacing: 1,
-              runSpacing: 2,
+              spacing: Space.joint,
+              runSpacing: Space.xxs,
               children: [
                 for (final d in river)
                   TileView(
@@ -793,7 +798,7 @@ class _BackupTabState extends ConsumerState<_BackupTab> {
     final theme = Theme.of(context).textTheme;
     return _narrow(
       ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Space.lg),
         children: [
           SegmentedButton<bool>(
             segments: [
@@ -806,20 +811,23 @@ class _BackupTabState extends ConsumerState<_BackupTab> {
                 : (x) => setState(() => _mine = x.single),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
             child: Text(_mine ? l.dataMineHint : l.dataTheirsHint),
           ),
           if (_message case final m? when m.isNotEmpty)
             Card(
-              child: Padding(padding: const EdgeInsets.all(12), child: Text(m)),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.md),
+                child: Text(m),
+              ),
             ),
           if (_busy && _code == null) const LinearProgressIndicator(),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           Text(l.backup, style: theme.titleMedium),
           Text(l.backupHint),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           Row(
-            spacing: 8,
+            spacing: Space.sm,
             children: [
               Expanded(
                 child: FilledButton.tonalIcon(
@@ -837,10 +845,10 @@ class _BackupTabState extends ConsumerState<_BackupTab> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: Space.xl),
           Text(l.syncLan, style: theme.titleMedium),
           Text(l.syncHint),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           if (_code case final code?) ...[
             Text(l.syncShowCode, textAlign: TextAlign.center),
             SelectableText(
@@ -863,7 +871,7 @@ class _BackupTabState extends ConsumerState<_BackupTab> {
               )
             else
               Text(l.syncWebHint),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             TextField(
               controller: _typed,
               keyboardType: TextInputType.number,
@@ -885,7 +893,7 @@ class _BackupTabState extends ConsumerState<_BackupTab> {
               ),
             ),
             Row(
-              spacing: 8,
+              spacing: Space.sm,
               children: [
                 Expanded(
                   child: TextField(
@@ -903,7 +911,7 @@ class _BackupTabState extends ConsumerState<_BackupTab> {
             ),
           ],
           if (kIsWeb) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: Space.xl),
             Text(l.webStorageHint, style: theme.bodySmall),
           ],
         ],

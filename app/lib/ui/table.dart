@@ -11,7 +11,8 @@ import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'hand_end.dart';
 import 'labels.dart';
-import 'menu.dart' show SettingsScreen, feltDark, feltEdge, gold;
+import 'menu.dart' show SettingsScreen;
+import 'theme.dart';
 import 'tile.dart';
 import 'tutor.dart';
 
@@ -48,12 +49,12 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     final l = AppLocalizations.of(context);
     if (snap == null || snap.view == null) {
       return Scaffold(
-        backgroundColor: feltEdge,
+        backgroundColor: Palette.feltEdge,
         body: Center(
           child: (snap?.client.disconnected ?? false) && !snap!.migrating
               ? Text(
                   l.disconnected,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Palette.text),
                 )
               : const CircularProgressIndicator(),
         ),
@@ -69,7 +70,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: feltEdge,
+        backgroundColor: Palette.feltEdge,
         body: SafeArea(
           child: KeyboardListener(
             focusNode: _focus,
@@ -212,7 +213,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         Expanded(child: table),
         Container(
           width: 300,
-          color: Colors.black26,
+          color: Palette.well,
           child: TutorPanel(snap: snap),
         ),
       ],
@@ -243,16 +244,14 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.all(pad),
                 decoration: BoxDecoration(
-                  color: active
-                      ? Colors.black.withValues(alpha: 0.28)
-                      : Colors.black.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
+                  color: active ? Palette.wellStrong : Palette.well,
+                  borderRadius: BorderRadius.circular(Radii.md),
                   border: Border.all(
                     color: active
-                        ? Colors.orangeAccent
+                        ? Palette.focus
                         : (wind == 0
-                              ? Colors.redAccent.withValues(alpha: 0.5)
-                              : Colors.white12),
+                              ? Palette.dealer.withValues(alpha: 0.5)
+                              : Palette.outline),
                     width: active ? 2 : 1,
                   ),
                 ),
@@ -272,15 +271,17 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                 fit: BoxFit.scaleDown,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 2,
+                  spacing: Space.xxs,
                   children: [
                     CircleAvatar(
                       radius: 14,
-                      backgroundColor: wind == 0 ? Colors.redAccent : feltDark,
+                      backgroundColor: wind == 0
+                          ? Palette.dealer
+                          : Palette.feltDark,
                       child: Text(
                         kanji ? windKanji[wind] : windName(l, wind)[0],
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Palette.text,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -290,32 +291,30 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                       child: Text(
                         name,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Palette.text,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                     Text(
                       v.scores.isEmpty ? '' : '${v.scores[s]}',
-                      style: const TextStyle(
-                        color: Colors.amberAccent,
-                        fontSize: 12,
-                      ),
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: Palette.score),
                     ),
                     if (v.isRiichi(s))
                       Container(
                         width: 28,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(2),
+                          color: Palette.ivory,
+                          borderRadius: BorderRadius.circular(Radii.xs),
                         ),
                         alignment: Alignment.center,
                         child: Container(
                           width: 3,
                           height: 3,
                           decoration: const BoxDecoration(
-                            color: Colors.red,
+                            color: Palette.dealer,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -326,7 +325,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                         child: const Icon(
                           Icons.school,
                           size: 14,
-                          color: Colors.lightBlueAccent,
+                          color: Palette.assist,
                         ),
                       ),
                   ],
@@ -346,7 +345,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           );
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: Space.sm),
             child: Column(
               spacing: gap,
               children: [
@@ -385,7 +384,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
   ) {
     final t = Theme.of(context).textTheme.labelLarge;
     final count = t?.copyWith(
-      color: Colors.white,
+      color: Palette.ivory,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     // Compact chips: a stick or tile glyph plus a number, with the full
@@ -396,14 +395,17 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         label: full,
         excludeSemantics: true,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.sm,
+            vertical: Space.xs,
+          ),
           decoration: BoxDecoration(
-            color: Colors.black26,
-            borderRadius: BorderRadius.circular(20),
+            color: Palette.well,
+            borderRadius: BorderRadius.circular(Radii.pill),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 6,
+            spacing: Space.sm,
             children: [
               glyph,
               Text(n, style: count),
@@ -417,8 +419,8 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       width: 18,
       height: 5,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(2),
+        color: Palette.ivory,
+        borderRadius: BorderRadius.circular(Radii.xs),
       ),
       alignment: Alignment.center,
       child: riichi
@@ -426,16 +428,16 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               width: 3,
               height: 3,
               decoration: const BoxDecoration(
-                color: Colors.red,
+                color: Palette.dealer,
                 shape: BoxShape.circle,
               ),
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 2,
+              spacing: Space.xxs,
               children: [
                 for (var i = 0; i < 4; i++)
-                  Container(width: 1.5, height: 1.5, color: Colors.black54),
+                  Container(width: 1.5, height: 1.5, color: Palette.feltDark),
               ],
             ),
     );
@@ -443,32 +445,41 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       width: 9,
       height: 12,
       decoration: BoxDecoration(
-        color: const Color(0xFFFBF6E9),
-        borderRadius: BorderRadius.circular(2),
+        color: Palette.ivory,
+        borderRadius: BorderRadius.circular(Radii.xs),
         border: const Border(
-          bottom: BorderSide(color: Color(0xFF1E6B3A), width: 2),
+          bottom: BorderSide(color: Palette.tileBack, width: 2),
         ),
       ),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.xs,
+        vertical: Space.xxs,
+      ),
       child: Row(
-        spacing: 6,
+        spacing: Space.sm,
         children: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.white70),
+            icon: const Icon(Icons.close, color: Palette.textMuted),
             tooltip: l.quit,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.md,
+              vertical: Space.xs,
+            ),
             decoration: BoxDecoration(
-              color: gold,
-              borderRadius: BorderRadius.circular(20),
+              color: Palette.gold,
+              borderRadius: BorderRadius.circular(Radii.pill),
             ),
             child: Text(
               l.round(windName(l, v.roundWind, kanji: kanji), v.dealer + 1),
-              style: t?.copyWith(color: feltDark, fontWeight: FontWeight.w800),
+              style: t?.copyWith(
+                color: Palette.feltDark,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           Expanded(
@@ -476,7 +487,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Row(
-                spacing: 6,
+                spacing: Space.sm,
                 children: [
                   chip(l.honba(v.honba), stick(riichi: false), '${v.honba}'),
                   chip(
@@ -490,7 +501,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           ),
           chip(l.tilesLeft(v.tilesLeft), wall, '${v.tilesLeft}'),
           IconButton(
-            icon: const Icon(Icons.settings, color: Colors.white70),
+            icon: const Icon(Icons.settings, color: Palette.textMuted),
             tooltip: l.settings,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
@@ -511,50 +522,50 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       Text(
         kanji ? windKanji[wind] : windName(l, wind)[0],
         style: TextStyle(
-          color: wind == 0 ? Colors.redAccent : Colors.white,
+          color: wind == 0 ? Palette.dealer : Palette.text,
           fontWeight: FontWeight.bold,
         ),
       ),
       Text(
         _names.length == 4 && _names[s].isNotEmpty ? _names[s] : seatName(l, s),
-        style: const TextStyle(color: Colors.white),
+        style: const TextStyle(color: Palette.text),
       ),
       Text(
         v.scores.isEmpty ? '' : '${v.scores[s]}',
-        style: const TextStyle(color: Colors.amberAccent),
+        style: const TextStyle(color: Palette.score),
       ),
       if (_assisted.length == 4 && _assisted[s])
         Tooltip(
           message: l.usesAssist,
-          child: const Icon(
-            Icons.school,
-            size: 14,
-            color: Colors.lightBlueAccent,
-          ),
+          child: const Icon(Icons.school, size: 14, color: Palette.assist),
         ),
       if (v.isRiichi(s))
         Container(
           width: 28,
           height: 5,
-          margin: const EdgeInsets.all(2),
+          margin: const EdgeInsets.all(Space.xxs),
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.red, width: 1),
+            color: Palette.ivory,
+            border: Border.all(color: Palette.dealer, width: 1),
           ),
         ),
     ];
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(Space.xs),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(Radii.sm),
         border: Border.all(
-          color: active ? Colors.orangeAccent : Colors.transparent,
+          color: active ? Palette.focus : Colors.transparent,
           width: 2,
         ),
       ),
       child: vertical
           ? Column(mainAxisSize: MainAxisSize.min, children: children)
-          : Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.sm,
+              children: children,
+            ),
     );
   }
 
@@ -584,23 +595,23 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     children: [
       FittedBox(
         child: Row(
-          spacing: 8,
+          spacing: Space.sm,
           children: [_badge(v, _rel(2)), _melds(v, _rel(2), w)],
         ),
       ),
       Expanded(
         child: FittedBox(
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(Space.xs),
             child: wide
                 // Short landscape screens: side rivers flank the stack, so the
                 // table is ~11 tiles tall instead of ~17 and tiles stay bigger.
                 ? Row(
-                    spacing: 6,
+                    spacing: Space.sm,
                     children: [
                       RotatedBox(quarterTurns: 1, child: _river(v, _rel(3), w)),
                       Column(
-                        spacing: 6,
+                        spacing: Space.sm,
                         children: [
                           RotatedBox(
                             quarterTurns: 2,
@@ -614,11 +625,11 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                     ],
                   )
                 : Column(
-                    spacing: 6,
+                    spacing: Space.sm,
                     children: [
                       RotatedBox(quarterTurns: 2, child: _river(v, _rel(2), w)),
                       Row(
-                        spacing: 6,
+                        spacing: Space.sm,
                         children: [
                           RotatedBox(
                             quarterTurns: 1,
@@ -649,7 +660,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     return Container(
       padding: EdgeInsets.all(d * 0.25),
       decoration: BoxDecoration(
-        color: Colors.black26,
+        color: Palette.well,
         borderRadius: BorderRadius.circular(d * 0.25),
       ),
       child: Column(
@@ -659,7 +670,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
           Text(
             l.dora,
             style: TextStyle(
-              color: Colors.white70,
+              color: Palette.textMuted,
               fontSize: d * 0.55,
               fontWeight: FontWeight.w600,
             ),
@@ -810,7 +821,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         : hand.length;
     final row = twoRows
         ? Column(
-            spacing: 4,
+            spacing: Space.xs,
             children: [
               FittedBox(child: Row(children: tiles(0, split))),
               FittedBox(child: Row(children: tiles(split, hand.length))),
@@ -822,7 +833,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
               children: [
                 if (!portrait) ...[
                   _badge(v, _me, vertical: true),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.sm),
                 ],
                 ...tiles(0, hand.length),
                 if (!portrait) ...[
@@ -833,14 +844,14 @@ class _TableScreenState extends ConsumerState<TableScreen> {
             ),
           );
     return Padding(
-      padding: EdgeInsets.fromLTRB(8, w * 0.35, 8, 4),
+      padding: EdgeInsets.fromLTRB(Space.sm, w * 0.35, Space.sm, Space.xs),
       child: portrait
           ? Column(
-              spacing: 4,
+              spacing: Space.xs,
               children: [
                 FittedBox(
                   child: Row(
-                    spacing: 8,
+                    spacing: Space.sm,
                     children: [_badge(v, _me), _melds(v, _me, w * 0.8)],
                   ),
                 ),
@@ -859,13 +870,13 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         style: primary
             ? (c == hint
                   ? FilledButton.styleFrom(
-                      side: const BorderSide(color: Colors.orange, width: 3),
+                      side: const BorderSide(color: Palette.focus, width: 3),
                     )
                   : null)
             : OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
+                foregroundColor: Palette.text,
                 side: BorderSide(
-                  color: c == hint ? Colors.orange : Colors.white70,
+                  color: c == hint ? Palette.focus : Palette.textMuted,
                   width: c == hint ? 3 : 1,
                 ),
               ),
@@ -898,7 +909,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
         FilledButton.tonal(
           style: hint is Discard && hint.riichi && !_riichiMode
               ? FilledButton.styleFrom(
-                  side: const BorderSide(color: Colors.orange, width: 3),
+                  side: const BorderSide(color: Palette.focus, width: 3),
                 )
               : null,
           onPressed: () => setState(() {
@@ -917,12 +928,12 @@ class _TableScreenState extends ConsumerState<TableScreen> {
       child: Center(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
           child: Row(
-            spacing: 8,
+            spacing: Space.sm,
             children: [
               if (_riichiMode)
-                Text(l.riichiPick, style: const TextStyle(color: Colors.white)),
+                Text(l.riichiPick, style: const TextStyle(color: Palette.text)),
               ...buttons,
             ],
           ),
@@ -1033,7 +1044,7 @@ class _TurnClockState extends State<_TurnClock> {
     final secs = (left.inMilliseconds / 1000).ceil().clamp(0, 999);
     return Chip(
       avatar: const Icon(Icons.timer, size: 18),
-      backgroundColor: inReserve ? Colors.red.shade100 : null,
+      backgroundColor: inReserve ? Palette.bad : null,
       label: Text(inReserve ? '+$secs' : '$secs'),
     );
   }

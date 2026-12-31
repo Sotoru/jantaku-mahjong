@@ -15,7 +15,7 @@ import '../settings.dart';
 import 'labels.dart';
 import 'puzzle.dart';
 import 'table.dart';
-import 'menu.dart' show gold, feltDark;
+import 'theme.dart';
 import 'tile.dart';
 
 /// Tiles from compact notation, wrapped.
@@ -27,8 +27,8 @@ class TileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 1,
-    runSpacing: 4,
+    spacing: Space.joint,
+    runSpacing: Space.xs,
     children: [for (final t in parseTiles(notation)) TileView(t, width: width)],
   );
 }
@@ -48,19 +48,19 @@ class AcademyScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.academy)),
       body: _narrow(
         ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           children: [
             Text(
               l.lessonsProgress(count, academy.length),
-              style: const TextStyle(color: Colors.white70),
+              style: const TextStyle(color: Palette.textMuted),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             LinearProgressIndicator(
               value: count / academy.length,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(Radii.xs),
               minHeight: 6,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             for (final (i, lesson) in academy.indexed)
               _LessonCard(
                 number: i + 1,
@@ -109,26 +109,26 @@ class _LessonCard extends StatelessWidget {
       if (lesson.practice != null) l.withPractice,
     ].join(' · ');
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: Space.sm),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Radii.md),
         side: isNext
-            ? const BorderSide(color: gold, width: 1.5)
-            : BorderSide.none,
+            ? const BorderSide(color: Palette.gold, width: 1.5)
+            : const BorderSide(color: Palette.outline),
       ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(Space.md),
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: done ? gold : Colors.white12,
-                foregroundColor: done ? feltDark : gold,
+                backgroundColor: done ? Palette.gold : Palette.outline,
+                foregroundColor: done ? Palette.feltDark : Palette.gold,
                 child: done ? const Icon(Icons.check) : Text('$number'),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,7 +136,7 @@ class _LessonCard extends StatelessWidget {
                     Text(lesson.title.of(context), style: t.titleMedium),
                     Text(
                       meta,
-                      style: t.bodySmall?.copyWith(color: Colors.white60),
+                      style: t.bodySmall?.copyWith(color: Palette.textMuted),
                     ),
                   ],
                 ),
@@ -144,17 +144,17 @@ class _LessonCard extends StatelessWidget {
               if (isNext)
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: gold,
-                    borderRadius: BorderRadius.circular(12),
+                    color: Palette.gold,
+                    borderRadius: BorderRadius.circular(Radii.md),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: Space.md,
+                      vertical: Space.xs,
                     ),
                     child: Text(
                       l.startHere,
-                      style: t.labelMedium?.copyWith(color: feltDark),
+                      style: t.labelMedium?.copyWith(color: Palette.feltDark),
                     ),
                   ),
                 )
@@ -214,7 +214,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           appBar: AppBar(title: Text(lesson.title.of(context))),
           body: _narrow(
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.lg),
               child: _page >= _pages ? _done(l) : _body(l),
             ),
           ),
@@ -228,14 +228,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final t = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: Space.lg,
       children: [
         _Steps(count: _pages, current: _page, onTap: _go),
         Text(
           _onPractice
               ? l.practice(_solved, 3)
               : l.pageOf(_page + 1, lesson.sections.length),
-          style: t.labelLarge?.copyWith(color: gold),
+          style: t.labelLarge?.copyWith(color: Palette.gold),
         ),
         Expanded(
           child: _onPractice
@@ -265,10 +265,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     key: ValueKey(_page),
                     margin: EdgeInsets.zero,
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(Space.xl),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 20,
+                        spacing: Space.xl,
                         children: [
                           Text(
                             lesson.sections[_page].text.of(context),
@@ -293,12 +293,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           )
         else
           Row(
-            spacing: 12,
+            spacing: Space.md,
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: const Size.fromHeight(Sizes.touch),
                   ),
                   onPressed: _page == 0 ? null : () => _go(_page - 1),
                   icon: const Icon(Icons.chevron_left),
@@ -308,7 +308,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               Expanded(
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: const Size.fromHeight(Sizes.touch),
                   ),
                   onPressed: () => _go(_page + 1),
                   iconAlignment: IconAlignment.end,
@@ -333,7 +333,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         Text(
           l.lessonNav,
           textAlign: TextAlign.center,
-          style: t.bodySmall?.copyWith(color: Colors.white38),
+          style: t.bodySmall?.copyWith(color: Palette.textFaint),
         ),
       ],
     );
@@ -347,17 +347,19 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 16,
+        spacing: Space.lg,
         children: [
           const CircleAvatar(
             radius: 40,
-            backgroundColor: gold,
-            child: Icon(Icons.check, size: 44, color: feltDark),
+            backgroundColor: Palette.gold,
+            child: Icon(Icons.check, size: 44, color: Palette.feltDark),
           ),
           Text(l.lessonCompleted, style: t.headlineSmall),
           if (hasNext)
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(260, 48)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(260, Sizes.touch),
+              ),
               autofocus: true,
               onPressed: () => openLesson(context, i + 1, replace: true),
               iconAlignment: IconAlignment.end,
@@ -367,7 +369,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               ),
             ),
           OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(260, 48)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(260, Sizes.touch),
+            ),
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l.backToLessons),
           ),
@@ -390,7 +394,7 @@ class _Steps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    spacing: 4,
+    spacing: Space.xs,
     children: [
       for (var i = 0; i < count; i++)
         Expanded(
@@ -399,15 +403,15 @@ class _Steps extends StatelessWidget {
             label: '${i + 1}',
             child: InkWell(
               onTap: () => onTap(i),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(Radii.xs),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: Space.sm),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   height: 6,
                   decoration: BoxDecoration(
-                    color: i <= current ? gold : Colors.white24,
-                    borderRadius: BorderRadius.circular(3),
+                    color: i <= current ? Palette.gold : Palette.track,
+                    borderRadius: BorderRadius.circular(Radii.xs),
                   ),
                 ),
               ),
@@ -449,7 +453,7 @@ class _GlossaryScreenState extends ConsumerState<GlossaryScreen> {
         Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(Space.sm),
               child: TextField(
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
@@ -469,7 +473,7 @@ class _GlossaryScreenState extends ConsumerState<GlossaryScreen> {
                     title: Text(kanji ? '${t.romaji}  ${t.kanji}' : t.romaji),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
+                      spacing: Space.xs,
                       children: [
                         Text(t.meaning.of(context)),
                         if (y != null) Text(_hanText(l, y)),
@@ -507,21 +511,26 @@ class PuzzleMenuScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.puzzles)),
       body: _narrow(
         ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           children: [
             for (final k in PuzzleKind.values)
               Card(
-                margin: const EdgeInsets.only(bottom: 12),
+                margin: const EdgeInsets.only(bottom: Space.md),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.lg,
+                        Space.lg,
+                        Space.lg,
+                        Space.xs,
+                      ),
                       child: Text(
                         puzzleKindName(l, k),
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: gold),
+                            ?.copyWith(color: Palette.gold),
                       ),
                     ),
                     for (final lv in PuzzleLevel.values)
@@ -571,7 +580,7 @@ class PuzzleScreen extends ConsumerWidget {
       ),
       body: _narrow(
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           child: _PuzzleRun(kind: kind, level: level, seed: next),
         ),
       ),
@@ -624,13 +633,13 @@ class CampaignScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.campaign)),
       body: _narrow(
         ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           children: [
             Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.only(bottom: Space.lg),
               child: Text(
                 l.campaignIntro,
-                style: const TextStyle(color: Colors.white70),
+                style: const TextStyle(color: Palette.textMuted),
               ),
             ),
             for (final (i, st) in campaign.indexed)
@@ -641,8 +650,12 @@ class CampaignScreen extends ConsumerWidget {
                     opacity: open ? 1 : 0.45,
                     child: _CardTile(
                       leading: CircleAvatar(
-                        backgroundColor: passed(i) ? gold : Colors.white12,
-                        foregroundColor: passed(i) ? feltDark : gold,
+                        backgroundColor: passed(i)
+                            ? Palette.gold
+                            : Palette.outline,
+                        foregroundColor: passed(i)
+                            ? Palette.feltDark
+                            : Palette.gold,
                         child: Icon(
                           passed(i)
                               ? Icons.military_tech
@@ -704,7 +717,7 @@ String puzzleLevelName(AppLocalizations l, PuzzleLevel lv) => switch (lv) {
 
 Widget _narrow(Widget child) => Center(
   child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 720),
+    constraints: const BoxConstraints(maxWidth: Widths.wide),
     child: child,
   ),
 );
@@ -725,7 +738,7 @@ class _CardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: 8),
+    margin: const EdgeInsets.only(bottom: Space.sm),
     clipBehavior: Clip.antiAlias,
     child: ListTile(
       leading: leading,

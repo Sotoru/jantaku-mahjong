@@ -11,11 +11,13 @@ import '../l10n/app_localizations.dart';
 import '../net/discovery.dart';
 import '../net/host_server.dart';
 import 'table.dart';
+import 'theme.dart';
 
 /// Name and the last seat token per host survive restarts and page
 /// reloads, so a dropped player gets their seat back.
 final _prefs = SharedPreferencesAsync();
 String _lastName = '';
+
 Future<String?> _tokenFor(String host) => _prefs.getString('seat:$host');
 Future<void> _saveToken(String host, String token) =>
     _prefs.setString('seat:$host', token);
@@ -53,7 +55,7 @@ class _HostScreenState extends ConsumerState<HostScreen> {
       appBar: AppBar(title: Text(_open ? l.lobby : l.hostGame)),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: Widths.page),
           child: _open ? _lobby(l) : _form(l),
         ),
       ),
@@ -61,37 +63,52 @@ class _HostScreenState extends ConsumerState<HostScreen> {
   }
 
   Widget _form(AppLocalizations l) => ListView(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(Space.lg),
     children: [
-      TextField(
-        controller: _name,
-        decoration: InputDecoration(labelText: l.yourName),
+      SectionCard(
+        title: l.lobby,
+        padded: true,
+        children: [
+          TextField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l.yourName),
+          ),
+          TextField(
+            controller: _code,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            decoration: InputDecoration(labelText: l.roomCode),
+          ),
+        ],
       ),
-      TextField(
-        controller: _code,
-        keyboardType: TextInputType.number,
-        maxLength: 4,
-        decoration: InputDecoration(labelText: l.roomCode),
-      ),
-      ListTile(
-        title: Text(l.turnTimer),
-        trailing: DropdownButton<int?>(
-          value: _timer,
-          items: [
-            DropdownMenuItem(child: Text(l.timerOff)),
-            for (final s in [5, 10, 15, 30])
-              DropdownMenuItem(value: s, child: Text(l.seconds(s))),
-          ],
-          onChanged: (v) => setState(() => _timer = v),
-        ),
+      SectionCard(
+        title: l.settingsGame,
+        children: [
+          ListTile(
+            title: Text(l.turnTimer),
+            trailing: DropdownButton<int?>(
+              underline: const SizedBox.shrink(),
+              borderRadius: BorderRadius.circular(Radii.md),
+              value: _timer,
+              items: [
+                DropdownMenuItem(child: Text(l.timerOff)),
+                for (final s in [5, 10, 15, 30])
+                  DropdownMenuItem(value: s, child: Text(l.seconds(s))),
+              ],
+              onChanged: (v) => setState(() => _timer = v),
+            ),
+          ),
+        ],
       ),
       if (_error != null)
-        Text(
-          _error!,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.md),
+          child: Text(_error!, style: const TextStyle(color: Palette.bad)),
         ),
-      const SizedBox(height: 12),
       FilledButton(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(Sizes.touch),
+        ),
         onPressed: () async {
           final code = _code.text.trim();
           if (code.isNotEmpty && !RegExp(r'^\d{4}$').hasMatch(code)) {
@@ -134,15 +151,16 @@ class _HostScreenState extends ConsumerState<HostScreen> {
         ? null
         : '$addr${code == null ? '#join' : '#code=$code'}';
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(Space.lg),
       children: [
         Text(l.joinHint),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         if (link != null)
           Center(
             child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(8),
+              // Scanners need dark modules on pure white.
+              color: Palette.qrPaper,
+              padding: const EdgeInsets.all(Space.sm),
               child: QrImageView(data: link, size: 200),
             ),
           ),
@@ -159,7 +177,7 @@ class _HostScreenState extends ConsumerState<HostScreen> {
           ),
         if ((snap?.client.spectators ?? 0) > 0)
           Text(l.spectators(snap!.client.spectators)),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         FilledButton(onPressed: game.start, child: Text(l.startGame)),
       ],
     );
@@ -286,83 +304,93 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       appBar: AppBar(title: Text(l.joinGame)),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: Widths.page),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Space.lg),
             children: [
               if (waiting) ...[
                 Text(l.waitingHost),
                 for (final p in snap!.players)
                   ListTile(title: Text(p.human ? p.name : l.seatEmpty)),
               ] else ...[
-                TextField(
-                  controller: _name,
-                  decoration: InputDecoration(labelText: l.yourName),
+                SectionCard(
+                  title: l.lobby,
+                  padded: true,
+                  children: [
+                    TextField(
+                      controller: _name,
+                      decoration: InputDecoration(labelText: l.yourName),
+                    ),
+                    TextField(
+                      controller: _code,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      decoration: InputDecoration(labelText: l.roomCode),
+                    ),
+                  ],
                 ),
-                TextField(
-                  controller: _code,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: InputDecoration(labelText: l.roomCode),
-                ),
-                SwitchListTile(
-                  title: Text(l.spectate),
-                  value: _spectate,
-                  onChanged: (v) => setState(() => _spectate = v),
-                ),
-                if (!kIsWeb) ...[
-                  Text(
-                    l.roomsFound,
-                    style: Theme.of(context).textTheme.titleSmall,
+                Card(
+                  margin: const EdgeInsets.only(bottom: Space.lg),
+                  clipBehavior: Clip.antiAlias,
+                  child: SwitchListTile(
+                    title: Text(l.spectate),
+                    value: _spectate,
+                    onChanged: (v) => setState(() => _spectate = v),
                   ),
-                  StreamBuilder<List<FoundRoom>>(
-                    stream: _rooms,
-                    builder: (context, s) {
-                      final rooms = s.data ?? const [];
-                      if (rooms.isEmpty) {
-                        return ListTile(title: Text(l.noRooms));
-                      }
-                      return Column(
-                        children: [
-                          for (final r in rooms)
-                            ListTile(
-                              leading: Icon(
-                                r.needsCode
-                                    ? Icons.lock
-                                    : Icons.table_restaurant,
-                              ),
-                              title: Text(r.name),
-                              subtitle: Text('${r.uri.host}:${r.uri.port}'),
-                              onTap: _busy
-                                  ? null
-                                  : () {
-                                      _address.text =
-                                          '${r.uri.host}:${r.uri.port}';
-                                      _join(r.uri, l);
-                                    },
-                            ),
-                        ],
-                      );
-                    },
+                ),
+                if (!kIsWeb)
+                  SectionCard(
+                    title: l.roomsFound,
+                    children: [
+                      StreamBuilder<List<FoundRoom>>(
+                        stream: _rooms,
+                        builder: (context, s) {
+                          final rooms = s.data ?? const [];
+                          if (rooms.isEmpty) {
+                            return ListTile(title: Text(l.noRooms));
+                          }
+                          return Column(
+                            children: [
+                              for (final r in rooms)
+                                ListTile(
+                                  leading: Icon(
+                                    r.needsCode
+                                        ? Icons.lock
+                                        : Icons.table_restaurant,
+                                  ),
+                                  title: Text(r.name),
+                                  subtitle: Text('${r.uri.host}:${r.uri.port}'),
+                                  onTap: _busy
+                                      ? null
+                                      : () {
+                                          _address.text =
+                                              '${r.uri.host}:${r.uri.port}';
+                                          _join(r.uri, l);
+                                        },
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                  const Divider(),
-                ],
                 TextField(
                   controller: _address,
                   decoration: InputDecoration(labelText: l.address),
                 ),
                 if (_error != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: Space.sm),
                     child: Text(
                       _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                      style: const TextStyle(color: Palette.bad),
                     ),
                   ),
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.md),
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(Sizes.touch),
+                  ),
                   onPressed:
                       _busy ||
                           _address.text.trim().isEmpty &&

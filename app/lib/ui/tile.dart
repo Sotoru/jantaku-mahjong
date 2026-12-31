@@ -4,6 +4,7 @@ import 'package:jantaku_engine/jantaku_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../settings.dart';
+import 'theme.dart';
 
 const _honors = ['Ton', 'Nan', 'Shaa', 'Pei', 'Haku', 'Hatsu', 'Chun'];
 
@@ -65,7 +66,7 @@ class TileView extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(horizontal: width * 0.04),
                   constraints: BoxConstraints(maxWidth: width * 0.9),
                   decoration: BoxDecoration(
-                    color: const Color(0xE6FBF6E9),
+                    color: Palette.ivory.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(width * 0.06),
                   ),
                   child: FittedBox(
@@ -76,7 +77,7 @@ class TileView extends ConsumerWidget {
                         fontSize: width * 0.28,
                         height: 1.1,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF12301C),
+                        color: Palette.feltDark,
                       ),
                     ),
                   ),
@@ -88,13 +89,13 @@ class TileView extends ConsumerWidget {
       width: width,
       height: h + depth,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E6B3A),
+        color: Palette.tileBack,
         borderRadius: radius,
         boxShadow: const [
           BoxShadow(
             blurRadius: 1.5,
             offset: Offset(0, 1),
-            color: Colors.black38,
+            color: Palette.shadow,
           ),
         ],
       ),
@@ -103,10 +104,10 @@ class TileView extends ConsumerWidget {
         width: width,
         height: h,
         decoration: BoxDecoration(
-          color: faceDown ? const Color(0xFF2E8B57) : const Color(0xFFFBF6E9),
+          color: faceDown ? Palette.tileFaceDown : Palette.ivory,
           borderRadius: radius,
           border: Border.all(
-            color: highlight ? Colors.orange : const Color(0xFFCFC6AE),
+            color: highlight ? Palette.focus : Palette.ivoryEdge,
             width: highlight ? 2 : 0.6,
           ),
         ),

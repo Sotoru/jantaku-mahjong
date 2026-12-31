@@ -9,6 +9,7 @@ import '../settings.dart';
 import 'labels.dart';
 import 'tile.dart';
 import 'tutor.dart';
+import 'theme.dart';
 
 /// Hand result over the table: every yaku, dora, fu item and payment, then
 /// the final ranking when the game is over.
@@ -45,18 +46,19 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
     final game = ref.read(gameProvider.notifier);
     final over = snap.phase == Phase.gameOver;
     return ColoredBox(
-      color: Colors.black54,
+      color: Palette.scrim,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: Widths.wide),
           child: Card(
-            margin: const EdgeInsets.all(16),
+            color: Palette.feltDeep,
+            margin: const EdgeInsets.all(Space.lg),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.lg),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 12,
+                  spacing: Space.md,
                   children: [
                     if (over)
                       ..._ranking(context, l)
@@ -135,7 +137,7 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
         if (uraIndicators.isNotEmpty) {
           out.add(
             Row(
-              spacing: 8,
+              spacing: Space.sm,
               children: [
                 Text(l.ura),
                 for (final t in uraIndicators) TileView(t, width: 22),
@@ -149,7 +151,7 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
           final hand = tenpaiHands[s];
           out.add(
             Row(
-              spacing: 8,
+              spacing: Space.sm,
               children: [
                 SizedBox(width: 72, child: Text(_name(l, s))),
                 Text(
@@ -184,7 +186,7 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
         out.add(
           Text(
             '• ${moveName(l, v.played)}: ${verdictText(l, v)}',
-            style: TextStyle(color: Colors.red.shade700),
+            style: TextStyle(color: Palette.bad),
           ),
         );
       }
@@ -196,7 +198,7 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
     final v = snap.view!;
     final d = v.deltas ?? const [0, 0, 0, 0];
     return Wrap(
-      spacing: 16,
+      spacing: Space.lg,
       children: [
         for (var s = 0; s < 4; s++)
           Text(
@@ -204,9 +206,9 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
             '(${d[s] >= 0 ? '+' : ''}${d[s]})',
             style: TextStyle(
               color: d[s] > 0
-                  ? Colors.green.shade700
+                  ? Palette.good
                   : d[s] < 0
-                  ? Colors.red.shade700
+                  ? Palette.bad
                   : null,
             ),
           ),
@@ -234,11 +236,11 @@ class _HandEndPanelState extends ConsumerState<HandEndPanel> {
     children: [
       for (final t in hand..sort((a, b) => a.id - b.id)) TileView(t, width: 26),
       if (win != null) ...[
-        const SizedBox(width: 8),
+        const SizedBox(width: Space.sm),
         TileView(win, width: 26, highlight: true),
       ],
       for (final m in melds) ...[
-        const SizedBox(width: 8),
+        const SizedBox(width: Space.sm),
         for (final t in m.tiles)
           TileView(t, width: 22, sideways: t == m.called),
       ],

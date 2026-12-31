@@ -7,6 +7,7 @@ import '../game/controller.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'tile.dart';
+import 'theme.dart';
 
 String moveName(AppLocalizations l, Command c) => switch (c) {
   Discard(:final tile, riichi: true) => l.moveRiichi(tile.name),
@@ -56,10 +57,10 @@ String verdictText(AppLocalizations l, Verdict v) {
 }
 
 Color gradeColor(Grade g) => switch (g) {
-  Grade.best => Colors.green.shade300,
-  Grade.good => Colors.lightGreen.shade200,
-  Grade.inaccuracy => Colors.amber.shade300,
-  Grade.mistake => Colors.red.shade300,
+  Grade.best => Palette.good,
+  Grade.good => Palette.fair,
+  Grade.inaccuracy => Palette.warn,
+  Grade.mistake => Palette.bad,
 };
 
 /// Hand status, the verdict on the last move and the tutor's advice. In
@@ -85,20 +86,18 @@ class _TutorPanelState extends ConsumerState<TutorPanel> {
     final a = snap.advice;
     final last = snap.verdicts.lastOrNull;
     final show = a != null && (assist == Assist.guided || _revealed == a);
-    const white = TextStyle(color: Colors.white);
+    final t = Theme.of(context).textTheme;
+    // From the theme, not a bare TextStyle: a bare one drops the app font.
     return DefaultTextStyle(
-      style: white,
+      style: t.bodyMedium!.copyWith(color: Palette.text),
       child: ListView(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(Space.lg),
         children: [
-          Text(
-            l.tutor,
-            style: Theme.of(context).textTheme.titleMedium!.merge(white),
-          ),
+          Text(l.tutor, style: t.titleMedium?.copyWith(color: Palette.gold)),
           if (_status(l, snap) case final s?) Text(s),
           if (last != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: Space.sm),
               child: Text(
                 verdictText(l, last),
                 style: TextStyle(color: gradeColor(last.grade)),
@@ -132,17 +131,14 @@ class _TutorPanelState extends ConsumerState<TutorPanel> {
   }
 
   List<Widget> _advice(AppLocalizations l, Advice a) => [
-    const SizedBox(height: 6),
+    const SizedBox(height: Space.sm),
     Text(
       l.suggest(moveName(l, a.best)),
-      style: const TextStyle(
-        color: Colors.amberAccent,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(color: Palette.score, fontWeight: FontWeight.bold),
     ),
     for (final h in a.hints) Text('• ${hintText(l, h, a)}'),
     if (a.choices.length > 1) ...[
-      const SizedBox(height: 6),
+      const SizedBox(height: Space.sm),
       Table(
         columnWidths: const {0: IntrinsicColumnWidth()},
         children: [
@@ -155,8 +151,11 @@ class _TutorPanelState extends ConsumerState<TutorPanel> {
                 l.colRisk,
               ])
                 Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: Text(h, style: const TextStyle(color: Colors.white70)),
+                  padding: const EdgeInsets.only(right: Space.md),
+                  child: Text(
+                    h,
+                    style: const TextStyle(color: Palette.textMuted),
+                  ),
                 ),
             ],
           ),
@@ -164,7 +163,7 @@ class _TutorPanelState extends ConsumerState<TutorPanel> {
             TableRow(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  padding: const EdgeInsets.symmetric(vertical: Space.joint),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: TileView(c.discard.tile, width: 18),
@@ -201,14 +200,13 @@ class TutorStrip extends ConsumerWidget {
         ? verdictText(l, last)
         : l.tutor;
     final color = a != null && assist == Assist.guided
-        ? Colors.amberAccent
+        ? Palette.score
         : last != null
         ? gradeColor(last.grade)
-        : Colors.white70;
+        : Palette.textMuted;
     return InkWell(
       onTap: () => showModalBottomSheet<void>(
         context: context,
-        backgroundColor: const Color(0xFF0F3D21),
         builder: (_) => Consumer(
           builder: (context, ref, _) {
             final s = ref.watch(gameProvider);
@@ -220,7 +218,7 @@ class TutorStrip extends ConsumerWidget {
         height: 22,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 6,
+          spacing: Space.sm,
           children: [
             Icon(Icons.school, size: 16, color: color),
             Flexible(

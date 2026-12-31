@@ -14,52 +14,10 @@ import 'labels.dart';
 import 'learn.dart';
 import 'lan.dart';
 import 'table.dart';
+import 'theme.dart';
 import 'tile.dart';
 
-const felt = Color(0xFF1F4D2E);
-const feltDark = Color(0xFF12301C);
-
-/// The table green, also the page edges and the browser bars (web/index.html).
-const feltEdge = Color(0xFF14532D);
-const gold = Color(0xFFE8C468);
-
-/// The dark felt theme shared by every screen.
-ThemeData jantakuTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: felt,
-    brightness: Brightness.dark,
-  ).copyWith(primary: gold, onPrimary: feltDark, secondary: gold);
-  return ThemeData(
-    colorScheme: scheme,
-    // Transparent so the felt painted under every route shows through.
-    scaffoldBackgroundColor: Colors.transparent,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      foregroundColor: gold,
-    ),
-    pageTransitionsTheme: PageTransitionsTheme(
-      builders: {
-        for (final p in TargetPlatform.values)
-          p: const FadeForwardsPageTransitionsBuilder(
-            backgroundColor: feltDark,
-          ),
-      },
-    ),
-    listTileTheme: const ListTileThemeData(iconColor: gold),
-    cardTheme: CardThemeData(color: Colors.white.withValues(alpha: 0.07)),
-  );
-}
-
-/// The felt gradient behind the menu.
-const feltGradient = BoxDecoration(
-  gradient: RadialGradient(
-    // Reaches feltEdge before the top and bottom, so the notch and home
-    // indicator areas match the browser bars.
-    radius: 0.9,
-    colors: [Color(0xFF2C6A40), feltEdge],
-  ),
-);
+export 'theme.dart';
 
 /// Chun, Haku, Hatsu, red five pin, Ton.
 const _fan = [33, 31, 32, 13, 27];
@@ -80,28 +38,33 @@ class MenuScreen extends ConsumerWidget {
       // instead of being clipped at their edge; the padding keeps it clear.
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: Widths.page),
           child: ListView(
             padding:
-                const EdgeInsets.fromLTRB(20, 8, 20, 32) +
+                const EdgeInsets.fromLTRB(
+                  Space.xl,
+                  Space.sm,
+                  Space.xl,
+                  Space.xxl,
+                ) +
                 MediaQuery.paddingOf(context),
             children: [
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  color: gold,
+                  color: Palette.gold,
                   tooltip: l.settings,
                   onPressed: () => _push(context, const SettingsScreen()),
                   icon: const Icon(Icons.settings),
                 ),
               ),
               Center(child: _tileFan(58)),
-              const SizedBox(height: 16),
+              const SizedBox(height: Space.lg),
               Text(
                 'JANTAKU',
                 textAlign: TextAlign.center,
                 style: t.displayMedium?.copyWith(
-                  color: gold,
+                  color: Palette.gold,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 8,
                 ),
@@ -109,9 +72,9 @@ class MenuScreen extends ConsumerWidget {
               Text(
                 '雀卓 · ${l.tagline}',
                 textAlign: TextAlign.center,
-                style: t.titleMedium?.copyWith(color: Colors.white70),
+                style: t.titleMedium?.copyWith(color: Palette.textMuted),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: Space.xxl),
               FutureBuilder(
                 future: GameController.hasSaved(),
                 builder: (context, saved) => _HeroCard(
@@ -130,7 +93,7 @@ class MenuScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
               ModeGrid([
                 ModeTile(
                   icon: Icons.school,
@@ -161,12 +124,12 @@ class MenuScreen extends ConsumerWidget {
                   onTap: () => _push(context, const MultiplayerScreen()),
                 ),
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
               Card(
                 margin: EdgeInsets.zero,
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  leading: const Icon(Icons.query_stats, color: gold),
+                  leading: const Icon(Icons.query_stats, color: Palette.gold),
                   title: Text(l.data),
                   subtitle: Text(l.profileHint),
                   trailing: const Icon(Icons.chevron_right),
@@ -213,12 +176,16 @@ class HubScreen extends StatelessWidget {
     appBar: AppBar(title: Text(title)),
     body: Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
+        constraints: const BoxConstraints(maxWidth: Widths.page),
         child: ListView(
-          padding: const EdgeInsets.all(20) + MediaQuery.paddingOf(context),
+          padding:
+              const EdgeInsets.all(Space.xl) + MediaQuery.paddingOf(context),
           children: [
             for (final t in tiles)
-              Padding(padding: const EdgeInsets.only(bottom: 12), child: t),
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.md),
+                child: t,
+              ),
           ],
         ),
       ),
@@ -292,12 +259,12 @@ class ModeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: 12,
+    spacing: Space.md,
     children: [
       for (var i = 0; i < tiles.length; i += 2)
         IntrinsicHeight(
           child: Row(
-            spacing: 12,
+            spacing: Space.md,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: tiles[i]),
@@ -332,21 +299,21 @@ class _HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Card(
-      color: gold,
+      color: Palette.gold,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(Space.xl),
           child: Row(
             children: [
               const CircleAvatar(
                 radius: 28,
-                backgroundColor: feltDark,
-                child: Icon(Icons.play_arrow, color: gold, size: 34),
+                backgroundColor: Palette.feltDark,
+                child: Icon(Icons.play_arrow, color: Palette.gold, size: 34),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: Space.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,23 +321,23 @@ class _HeroCard extends StatelessWidget {
                     Text(
                       title,
                       style: t.titleLarge?.copyWith(
-                        color: feltDark,
+                        color: Palette.feltDark,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       subtitle,
                       style: t.bodyMedium?.copyWith(
-                        color: feltDark.withValues(alpha: 0.75),
+                        color: Palette.feltDark.withValues(alpha: 0.75),
                       ),
                     ),
                     if (resumeLabel != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.only(top: Space.sm),
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: feltDark,
-                            side: const BorderSide(color: feltDark),
+                            foregroundColor: Palette.feltDark,
+                            side: const BorderSide(color: Palette.feltDark),
                             visualDensity: VisualDensity.compact,
                           ),
                           icon: const Icon(Icons.restore, size: 18),
@@ -381,7 +348,7 @@ class _HeroCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: feltDark),
+              const Icon(Icons.chevron_right, color: Palette.feltDark),
             ],
           ),
         ),
@@ -413,17 +380,17 @@ class ModeTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: gold),
-              const SizedBox(height: 12),
+              Icon(icon, color: Palette.gold),
+              const SizedBox(height: Space.md),
               Text(title, style: t.titleMedium),
               if (subtitle != null)
                 Text(
                   subtitle!,
-                  style: t.bodySmall?.copyWith(color: Colors.white60),
+                  style: t.bodySmall?.copyWith(color: Palette.textMuted),
                 ),
             ],
           ),
@@ -445,122 +412,131 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.settings)),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
+          constraints: const BoxConstraints(maxWidth: Widths.page),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Space.lg),
             children: [
-              _section(context, l.settingsGame, [
-                _choice<BotLevel>(
-                  l.botLevel,
-                  s.level,
-                  BotLevel.values,
-                  (b) => levelName(l, b),
-                  (v) => set((x) => x.copyWith(level: v)),
-                ),
-                _choice<Assist>(
-                  l.assist,
-                  s.assist,
-                  Assist.values,
-                  (a) => switch (a) {
-                    Assist.off => l.assistOff,
-                    Assist.coach => l.assistCoach,
-                    Assist.guided => l.assistGuided,
-                  },
-                  (v) => set((x) => x.copyWith(assist: v)),
-                ),
-                _choice<GameLength>(
-                  l.gameLength,
-                  s.length,
-                  GameLength.values,
-                  (g) => g == GameLength.tonpuusen ? l.tonpuusen : l.hanchan,
-                  (v) => set((x) => x.copyWith(length: v)),
-                ),
-                _choice<BotSpeed>(
-                  l.botSpeed,
-                  s.speed,
-                  BotSpeed.values,
-                  (b) => switch (b) {
-                    BotSpeed.fast => l.speedFast,
-                    BotSpeed.normal => l.speedNormal,
-                    BotSpeed.slow => l.speedSlow,
-                  },
-                  (v) => set((x) => x.copyWith(speed: v)),
-                ),
-              ]),
-              _section(context, l.settingsLook, [
-                _choice<Lang>(
-                  l.language,
-                  s.lang,
-                  Lang.values,
-                  (g) => switch (g) {
-                    Lang.system => l.langSystem,
-                    Lang.it => 'Italiano',
-                    Lang.en => 'English',
-                  },
-                  (v) => set((x) => x.copyWith(lang: v)),
-                ),
-                SwitchListTile(
-                  title: Text(l.showKanji),
-                  value: s.kanji,
-                  onChanged: (v) => set((x) => x.copyWith(kanji: v)),
-                ),
-                SwitchListTile(
-                  title: Text(l.reduceMotion),
-                  value: s.reduceMotion,
-                  onChanged: (v) => set((x) => x.copyWith(reduceMotion: v)),
-                ),
-                ListTile(
-                  title: Text(l.tileSize),
-                  subtitle: Slider(
-                    value: s.tileScale,
-                    min: 0.8,
-                    max: 1.4,
-                    divisions: 6,
-                    label: '${(s.tileScale * 100).round()}%',
-                    onChanged: (v) => set((x) => x.copyWith(tileScale: v)),
+              SectionCard(
+                title: l.settingsGame,
+                children: [
+                  _choice<BotLevel>(
+                    l.botLevel,
+                    s.level,
+                    BotLevel.values,
+                    (b) => levelName(l, b),
+                    (v) => set((x) => x.copyWith(level: v)),
                   ),
-                ),
-                SwitchListTile(
-                  title: Text(l.twoRowHand),
-                  value: s.twoRowHand,
-                  onChanged: (v) => set((x) => x.copyWith(twoRowHand: v)),
-                ),
-                SwitchListTile(
-                  title: Text(l.portraitTable),
-                  subtitle: Text(l.portraitTableHint),
-                  value: s.portraitTable,
-                  onChanged: (v) => set((x) => x.copyWith(portraitTable: v)),
-                ),
-                SwitchListTile(
-                  title: Text(l.tileLabels),
-                  value: s.tileLabels,
-                  onChanged: (v) => set((x) => x.copyWith(tileLabels: v)),
-                ),
-              ]),
-              _section(context, l.settingsAudio, [
-                _volume(
-                  l.sfxVolume,
-                  s.sfx,
-                  (v) => set((x) => x.copyWith(sfx: v)),
-                ),
-                _volume(
-                  l.musicVolume,
-                  s.music,
-                  (v) => set((x) => x.copyWith(music: v)),
-                ),
-                SwitchListTile(
-                  title: Text(l.voices),
-                  subtitle: Text(l.voicesCredit),
-                  value: s.voices,
-                  onChanged: (v) => set((x) => x.copyWith(voices: v)),
-                ),
-                if (!kIsWeb)
+                  _choice<Assist>(
+                    l.assist,
+                    s.assist,
+                    Assist.values,
+                    (a) => switch (a) {
+                      Assist.off => l.assistOff,
+                      Assist.coach => l.assistCoach,
+                      Assist.guided => l.assistGuided,
+                    },
+                    (v) => set((x) => x.copyWith(assist: v)),
+                  ),
+                  _choice<GameLength>(
+                    l.gameLength,
+                    s.length,
+                    GameLength.values,
+                    (g) => g == GameLength.tonpuusen ? l.tonpuusen : l.hanchan,
+                    (v) => set((x) => x.copyWith(length: v)),
+                  ),
+                  _choice<BotSpeed>(
+                    l.botSpeed,
+                    s.speed,
+                    BotSpeed.values,
+                    (b) => switch (b) {
+                      BotSpeed.fast => l.speedFast,
+                      BotSpeed.normal => l.speedNormal,
+                      BotSpeed.slow => l.speedSlow,
+                    },
+                    (v) => set((x) => x.copyWith(speed: v)),
+                  ),
+                ],
+              ),
+              SectionCard(
+                title: l.settingsLook,
+                children: [
+                  _choice<Lang>(
+                    l.language,
+                    s.lang,
+                    Lang.values,
+                    (g) => switch (g) {
+                      Lang.system => l.langSystem,
+                      Lang.it => 'Italiano',
+                      Lang.en => 'English',
+                    },
+                    (v) => set((x) => x.copyWith(lang: v)),
+                  ),
                   SwitchListTile(
-                    title: Text(l.haptics),
-                    value: s.haptics,
-                    onChanged: (v) => set((x) => x.copyWith(haptics: v)),
+                    title: Text(l.showKanji),
+                    value: s.kanji,
+                    onChanged: (v) => set((x) => x.copyWith(kanji: v)),
                   ),
-              ]),
+                  SwitchListTile(
+                    title: Text(l.reduceMotion),
+                    value: s.reduceMotion,
+                    onChanged: (v) => set((x) => x.copyWith(reduceMotion: v)),
+                  ),
+                  ListTile(
+                    title: Text(l.tileSize),
+                    subtitle: Slider(
+                      value: s.tileScale,
+                      min: 0.8,
+                      max: 1.4,
+                      divisions: 6,
+                      label: '${(s.tileScale * 100).round()}%',
+                      onChanged: (v) => set((x) => x.copyWith(tileScale: v)),
+                    ),
+                  ),
+                  SwitchListTile(
+                    title: Text(l.twoRowHand),
+                    value: s.twoRowHand,
+                    onChanged: (v) => set((x) => x.copyWith(twoRowHand: v)),
+                  ),
+                  SwitchListTile(
+                    title: Text(l.portraitTable),
+                    subtitle: Text(l.portraitTableHint),
+                    value: s.portraitTable,
+                    onChanged: (v) => set((x) => x.copyWith(portraitTable: v)),
+                  ),
+                  SwitchListTile(
+                    title: Text(l.tileLabels),
+                    value: s.tileLabels,
+                    onChanged: (v) => set((x) => x.copyWith(tileLabels: v)),
+                  ),
+                ],
+              ),
+              SectionCard(
+                title: l.settingsAudio,
+                children: [
+                  _volume(
+                    l.sfxVolume,
+                    s.sfx,
+                    (v) => set((x) => x.copyWith(sfx: v)),
+                  ),
+                  _volume(
+                    l.musicVolume,
+                    s.music,
+                    (v) => set((x) => x.copyWith(music: v)),
+                  ),
+                  SwitchListTile(
+                    title: Text(l.voices),
+                    subtitle: Text(l.voicesCredit),
+                    value: s.voices,
+                    onChanged: (v) => set((x) => x.copyWith(voices: v)),
+                  ),
+                  if (!kIsWeb)
+                    SwitchListTile(
+                      title: Text(l.haptics),
+                      value: s.haptics,
+                      onChanged: (v) => set((x) => x.copyWith(haptics: v)),
+                    ),
+                ],
+              ),
               ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: Text(l.about),
@@ -569,11 +545,14 @@ class SettingsScreen extends ConsumerWidget {
                   applicationName: l.appTitle,
                   applicationVersion: appVersion,
                   applicationLegalese: l.legalese,
-                  children: [const SizedBox(height: 12), Text(l.credits)],
+                  children: [
+                    const SizedBox(height: Space.md),
+                    Text(l.credits),
+                  ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(Space.lg),
                 child: Text(
                   l.keyboardHint,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -585,26 +564,6 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _section(BuildContext context, String title, List<Widget> rows) =>
-      Card(
-        margin: const EdgeInsets.only(bottom: 16),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: gold),
-              ),
-            ),
-            ...rows,
-          ],
-        ),
-      );
 
   Widget _volume(String title, double value, ValueChanged<double> onChanged) =>
       ListTile(
@@ -626,6 +585,8 @@ class SettingsScreen extends ConsumerWidget {
   ) => ListTile(
     title: Text(title),
     trailing: DropdownButton<T>(
+      underline: const SizedBox.shrink(),
+      borderRadius: BorderRadius.circular(Radii.md),
       value: value,
       items: [
         for (final v in values)

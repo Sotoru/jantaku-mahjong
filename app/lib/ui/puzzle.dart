@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import 'labels.dart';
 import 'tile.dart';
+import 'theme.dart';
 
 /// One puzzle: the question, tappable tiles or point choices, then the
 /// answer with its explanation.
@@ -64,7 +65,7 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
+        spacing: Space.md,
         children: [
           Text(_question(l), style: Theme.of(context).textTheme.titleMedium),
           ..._body(l, w),
@@ -94,8 +95,8 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
           Text(l.pickWaits),
           // One button per kind of the hand's suits and honors.
           Wrap(
-            spacing: 4,
-            runSpacing: 4,
+            spacing: Space.xs,
+            runSpacing: Space.xs,
             children: [
               for (final k in _candidateKinds())
                 _toggle(k, TileView(Tile(k * 4 + 1), width: w * 0.8)),
@@ -107,8 +108,8 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
       case PuzzleKind.score:
         return [
           Wrap(
-            spacing: 16,
-            runSpacing: 8,
+            spacing: Space.lg,
+            runSpacing: Space.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Wrap(
@@ -121,7 +122,7 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 6,
+                spacing: Space.sm,
                 children: [
                   Text(l.doraIndicator),
                   for (final t in p.dora) TileView(t, width: w * 0.7),
@@ -137,11 +138,14 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
             ].join(' · '),
           ),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: Space.sm,
+            runSpacing: Space.sm,
             children: [
               for (final c in p.choices)
-                _choice(c, Text('$c', style: const TextStyle(fontSize: 18))),
+                _choice(
+                  c,
+                  Text('$c', style: Theme.of(context).textTheme.titleMedium),
+                ),
             ],
           ),
         ];
@@ -183,21 +187,21 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
     Color? color;
     if (_correct != null) {
       if (p.answer.contains(v)) {
-        color = Colors.green;
+        color = Palette.good;
       } else if (_picked.contains(v)) {
-        color = Colors.red;
+        color = Palette.bad;
       }
     }
     return InkWell(
       onTap: () => _pick(v),
       child: Container(
-        padding: EdgeInsets.all(tile ? 1 : 10),
+        padding: EdgeInsets.all(tile ? Space.joint : Space.md),
         decoration: BoxDecoration(
           border: Border.all(
-            color: color ?? (tile ? Colors.transparent : Colors.black26),
+            color: color ?? (tile ? Colors.transparent : Palette.outline),
             width: 3,
           ),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(Radii.sm),
         ),
         child: child,
       ),
@@ -208,20 +212,20 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
     Color border = Colors.transparent;
     if (_correct != null) {
       if (p.answer.contains(k)) {
-        border = Colors.green;
+        border = Palette.good;
       } else if (_picked.contains(k)) {
-        border = Colors.red;
+        border = Palette.bad;
       }
     } else if (_picked.contains(k)) {
-      border = Colors.blue;
+      border = Palette.focus;
     }
     return InkWell(
       onTap: () => _pick(k),
       child: Container(
-        padding: const EdgeInsets.all(1),
+        padding: const EdgeInsets.all(Space.joint),
         decoration: BoxDecoration(
           border: Border.all(color: border, width: 3),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(Radii.sm),
         ),
         child: child,
       ),
@@ -233,10 +237,9 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
     return [
       Text(
         _correct! ? l.correct : l.wrong,
-        style: TextStyle(
-          fontSize: 20,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.bold,
-          color: _correct! ? Colors.green.shade700 : Colors.red.shade700,
+          color: _correct! ? Palette.good : Palette.bad,
         ),
       ),
       ..._explain(l, kanji),
@@ -273,11 +276,16 @@ class _PuzzleViewState extends ConsumerState<PuzzleView> {
               for (final e in t.take(6))
                 TableRow(
                   decoration: p.answer.contains(e.key)
-                      ? BoxDecoration(color: Colors.green.shade50)
+                      ? BoxDecoration(
+                          color: Palette.good.withValues(alpha: 0.15),
+                        )
                       : null,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(right: 12, bottom: 2),
+                      padding: const EdgeInsets.only(
+                        right: Space.md,
+                        bottom: Space.xxs,
+                      ),
                       child: TileView(Tile(e.key * 4 + 1), width: 22),
                     ),
                     Text('${e.value.shanten}'),
