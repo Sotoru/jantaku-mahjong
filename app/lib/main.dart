@@ -37,7 +37,9 @@ class JantakuApp extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     return MaterialApp(
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1B5E20)),
+      theme: jantakuTheme(),
+      builder: (context, child) =>
+          DecoratedBox(decoration: feltGradient, child: child),
       locale: switch (s.lang) {
         Lang.system => null,
         Lang.it => const Locale('it'),

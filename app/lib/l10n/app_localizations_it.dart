@@ -474,7 +474,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dichiara kan: la mano resta veloce e si scopre un nuovo dora.';
 
   @override
-  String get academy => 'Accademia';
+  String get academy => 'Lezioni';
 
   @override
   String get glossary => 'Glossario';
@@ -852,11 +852,86 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tileSize => 'Dimensione delle tessere';
 
   @override
-  String get play => 'Gioca';
-
-  @override
-  String get localNetwork => 'Rete locale';
-
-  @override
   String get tagline => 'Riichi mahjong giapponese';
+
+  @override
+  String get guidedHint => 'Il tutor ti suggerisce ogni mossa';
+
+  @override
+  String get campaignHint => 'Scala i gradi dan';
+
+  @override
+  String get lanGame => 'Partita in LAN';
+
+  @override
+  String get multiplayer => 'Multigiocatore';
+
+  @override
+  String get multiplayerHint => 'Gioca in LAN con gli amici';
+
+  @override
+  String get learnHint => 'Lezioni, puzzle e glossario';
+
+  @override
+  String get lessonsHint => 'Le regole passo per passo';
+
+  @override
+  String get puzzlesHint => 'Allenati su attese, scarti e punti';
+
+  @override
+  String get glossaryHint => 'I termini giapponesi del gioco';
+
+  @override
+  String get hostDesc => 'Apri una stanza sul tuo dispositivo';
+
+  @override
+  String get joinDesc => 'Con il codice o il QR di chi ospita';
+
+  @override
+  String get profileHint => 'Statistiche, storico e backup';
+
+  @override
+  String get settingsGame => 'Partita';
+
+  @override
+  String get settingsLook => 'Aspetto';
+
+  @override
+  String get settingsAudio => 'Audio';
+
+  @override
+  String pageOf(Object n, Object total) {
+    return 'Pagina $n di $total';
+  }
+
+  @override
+  String lessonPages(Object n) {
+    return '$n pagine';
+  }
+
+  @override
+  String get withPractice => 'esercizio finale';
+
+  @override
+  String get lessonCompleted => 'Lezione completata!';
+
+  @override
+  String get nextLesson => 'Prossima lezione';
+
+  @override
+  String get backToLessons => 'Torna alle lezioni';
+
+  @override
+  String get startHere => 'Inizia da qui';
+
+  @override
+  String lessonsProgress(Object done, Object total) {
+    return '$done di $total completate';
+  }
+
+  @override
+  String get lessonNav => 'Frecce ← → per sfogliare';
+
+  @override
+  String get prevPage => 'Pagina precedente';
 }

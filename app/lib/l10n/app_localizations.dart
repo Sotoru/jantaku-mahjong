@@ -905,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @academy.
   ///
   /// In en, this message translates to:
-  /// **'Academy'**
+  /// **'Lessons'**
   String get academy;
 
   /// No description provided for @glossary.
@@ -1568,23 +1568,161 @@ abstract class AppLocalizations {
   /// **'Tile size'**
   String get tileSize;
 
-  /// No description provided for @play.
-  ///
-  /// In en, this message translates to:
-  /// **'Play'**
-  String get play;
-
-  /// No description provided for @localNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'Local network'**
-  String get localNetwork;
-
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
   /// **'Japanese riichi mahjong'**
   String get tagline;
+
+  /// No description provided for @guidedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The tutor suggests every move'**
+  String get guidedHint;
+
+  /// No description provided for @campaignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Climb the dan ranks'**
+  String get campaignHint;
+
+  /// No description provided for @lanGame.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN game'**
+  String get lanGame;
+
+  /// No description provided for @multiplayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplayer'**
+  String get multiplayer;
+
+  /// No description provided for @multiplayerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play over LAN with friends'**
+  String get multiplayerHint;
+
+  /// No description provided for @learnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons, puzzles and glossary'**
+  String get learnHint;
+
+  /// No description provided for @lessonsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules step by step'**
+  String get lessonsHint;
+
+  /// No description provided for @puzzlesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise waits, discards and scoring'**
+  String get puzzlesHint;
+
+  /// No description provided for @glossaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The Japanese terms of the game'**
+  String get glossaryHint;
+
+  /// No description provided for @hostDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room on your device'**
+  String get hostDesc;
+
+  /// No description provided for @joinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'With the host\'s code or QR'**
+  String get joinDesc;
+
+  /// No description provided for @profileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats, history and backup'**
+  String get profileHint;
+
+  /// No description provided for @settingsGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get settingsGame;
+
+  /// No description provided for @settingsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsLook;
+
+  /// No description provided for @settingsAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get settingsAudio;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {total}'**
+  String pageOf(Object n, Object total);
+
+  /// No description provided for @lessonPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} pages'**
+  String lessonPages(Object n);
+
+  /// No description provided for @withPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'final practice'**
+  String get withPractice;
+
+  /// No description provided for @lessonCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson complete!'**
+  String get lessonCompleted;
+
+  /// No description provided for @nextLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Next lesson'**
+  String get nextLesson;
+
+  /// No description provided for @backToLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to lessons'**
+  String get backToLessons;
+
+  /// No description provided for @startHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here'**
+  String get startHere;
+
+  /// No description provided for @lessonsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String lessonsProgress(Object done, Object total);
+
+  /// No description provided for @lessonNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow keys ← → to turn pages'**
+  String get lessonNav;
+
+  /// No description provided for @prevPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get prevPage;
 }
 
 class _AppLocalizationsDelegate
