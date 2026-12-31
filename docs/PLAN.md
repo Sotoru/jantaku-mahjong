@@ -18,7 +18,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 - **Layout adattivo**: in partita il telefono va in orizzontale; menu, Accademia e replay anche in verticale. Sugli schermi larghi il tutor sta in un pannello laterale. Tasti rapidi da tastiera, accessibilità di base (dimensione delle tessere, semi distinguibili anche senza colore, screen reader).
 - **Animazioni** brevi e funzionali, con l'opzione "riduci movimento". Schermata di fine mano completa: yaku, han, fu, dora e calcolo passo per passo.
 - **Audio**: effetti sonori CC0, musica con licenza libera (crediti nel NOTICE), vibrazione disattivabile, volumi separati. Le voci VOICEVOX si aggiungono solo se le condizioni del personaggio scelto sono compatibili (vedi sotto). Niente voci registrate dagli utenti.
-- Motore audio candidato: `flutter_soloud` (il supporto web va verificato in fase 10).
+- Motore audio: `flutter_soloud`, anche sul web.
 
 ## Multiplayer in LAN
 - Qualsiasi app nativa può fare da **host** e serve anche il **client web**. Le app native si trovano con mDNS, dal web si entra con QR o IP.
@@ -56,7 +56,7 @@ Questo documento raccoglie le decisioni prese il 2026-12-30.
 | 7 | Tutor e partita guidata ✅ |
 | 8 | Contenuti: Accademia, Campagna, Puzzle, glossario ✅ |
 | 9 | Profilo e dati: SQLite, statistiche, replay, export/import, sync in LAN ✅ |
-| 10 | Audio e rifinitura → v1.0 |
+| 10 | Audio e rifinitura → v1.0 ✅ |
 
 Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
 
@@ -65,9 +65,9 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
 |---|---|---|
 | Tessere FluffyStuff/riichi-mahjong-tiles | CC0 1.0 | ✅ incluse in `app/assets/tiles/` |
 | Libreria Python `mahjong` (MahjongRepository) | MIT, mantenuta (2.3.0, nov 2026) | ✅ solo per la CI |
-| Voci VOICEVOX | Termini generali: uso commerciale e non commerciale consentito, credito "VOICEVOX" obbligatorio. **Ogni personaggio ha termini propri** e la licenza a terzi deve vincolarli ai punti 2 e 3. | ⏳ in fase 10 si verificano i singoli personaggi. L'audio è escluso dalla licenza MIT/Apache e va sotto termini propri nel NOTICE; in alternativa niente voci |
-| Musica | da scegliere (DOVA-SYNDROME / CC0) | ⏳ fase 10 |
-| `flutter_soloud` sul web | da verificare | ⏳ fase 10 |
+| Voci VOICEVOX | Verificate in fase 10. 玄野武宏, 青山龍星, 白上虎太郎 (VirVox): uso commerciale e non commerciale con credito "VOICEVOX:nome"; vietato addestrare modelli; per 青山龍星 le aziende devono chiedere a ななはぴ, un privato no. 四国めたん (zunko.jp): uso libero con credito nell'app in un punto trovabile. | ✅ in `app/assets/audio/voice/`, crediti in impostazioni, "Informazioni" e NOTICE. Escluse dalla licenza MIT/Apache |
+| Effetti e musica | sintetizzati da `tools/audio/synth.py`, nessun campione | ✅ CC0 |
+| `flutter_soloud` sul web | funziona; senza header COOP/COEP (GitHub Pages) usa la build a thread singolo | ✅ |
 
 ## Fase 1: note di implementazione
 - **RNG**: xoshiro128** con operazioni esplicite a 32 bit (`packages/engine/lib/src/rng.dart`). Il test golden è stato confrontato con un'implementazione Python di riferimento e gira sia in VM sia in Chrome. Non va cambiato: i replay dipendono da questo generatore.
@@ -258,3 +258,19 @@ Dalla fase 4 in poi, ogni fase si chiude con un rilascio taggato.
   - il sync è manuale (un dispositivo aspetta, l'altro si collega): non parte da solo durante una partita in LAN;
   - il replay mostra le mani in lista, non sul tavolo grafico della partita;
   - lo schema è alla versione 1: le migrazioni drift arriveranno con il primo cambio.
+
+## Fase 10: note di implementazione
+- **Motore audio** (`app/lib/audio.dart`): `flutter_soloud`, avviato al primo suono. I browser concedono l'audio solo dopo un gesto, e ogni suono qui ne segue uno. Se non c'è un dispositivo audio (CI, alcune VM) il gioco resta muto senza errori. I test usano `SilentAudio`, che registra cosa avrebbe suonato.
+- **Suoni dagli eventi**: `cues(eventi, posto)` traduce i nuovi eventi del tavolo in effetti e voci. Si sente la propria pescata, ogni scarto, chiamata, riichi, vittoria e pareggio. Una vista ricostruita a metà mano (ripresa, riconnessione) non risuona tutto il log. Funziona allo stesso modo in solo, in LAN e da spettatore, perché passa da `RoomClient`.
+- **Voci**: riichi, pon, chi, kan, ron e tsumo, una voce per posto: 玄野武宏, 青山龍星, 白上虎太郎, 四国めたん. Le genera `tools/audio/voices.py` da un motore VOICEVOX locale in Docker. Si possono spegnere.
+- **Effetti e musica**: `tools/audio/synth.py` li sintetizza da zero, senza campioni né dipendenze, e li rilascia in CC0. Ci sono il clack delle tessere (pescata, scarto, chiamata), una campana per riichi, vittoria e pareggio, e un loop di 64 secondi in scala miyako-bushi (koto su bordone). La musica suona solo al tavolo, con dissolvenza in entrata e in uscita.
+- **Impostazioni**: volume degli effetti, volume della musica, voci sì/no, vibrazione al proprio turno (solo app native) e **dimensione delle tessere** (80–140%), che chiude un limite della fase 4. Tutto è salvato nel database.
+- **Rifinitura**:
+  - icona dell'app (un 中 sul panno verde), generata da `app/tool/icon_test.dart` con lo stesso `TileView` del gioco e ridimensionata con `sips` per ogni piattaforma (`flutter_launcher_icons` è incompatibile con le dipendenze di drift);
+  - nome "Jantaku Mahjong" nelle finestre di Windows e Linux e nel manifest web;
+  - schermata "Informazioni e crediti";
+  - versione 1.0.0, che un test tiene uguale a `pubspec.yaml`.
+- **Limiti noti**:
+  - le voci sono in giapponese e le stesse per ogni lingua dell'interfaccia;
+  - in LAN ogni dispositivo sente la propria vibrazione, ma non c'è un suono di "tempo quasi scaduto";
+  - non è provato su dispositivi reali (iPhone, Android, Windows, Linux): nel browser di Orca il contesto audio parte e il tavolo funziona, ma il suono non si può ascoltare da qui.

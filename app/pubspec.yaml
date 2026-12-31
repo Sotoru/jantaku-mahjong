@@ -1,7 +1,7 @@
 name: jantaku_mahjong
 description: "Jantaku Mahjong: Japanese riichi mahjong, solo vs bots or LAN multiplayer."
 publish_to: none
-version: 0.0.1+1
+version: 1.0.0+10
 
 environment:
   sdk: ^3.14.0
@@ -28,6 +28,7 @@ dependencies:
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   file_picker: ^13.6.3
+  flutter_soloud: ^5.6.1
 
 dev_dependencies:
   flutter_test:
@@ -43,3 +44,10 @@ flutter:
   assets:
     - assets/tiles/
     - assets/web/
+    - assets/audio/sfx/
+    - assets/audio/music/
+    - assets/audio/voice/0/
+    - assets/audio/voice/1/
+    - assets/audio/voice/2/
+    - assets/audio/voice/3/
+

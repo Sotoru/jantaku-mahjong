@@ -29,6 +29,11 @@ class Settings {
     this.speed = BotSpeed.normal,
     this.reduceMotion = false,
     this.assist = Assist.off,
+    this.sfx = 0.8,
+    this.music = 0.5,
+    this.voices = true,
+    this.haptics = true,
+    this.tileScale = 1.0,
   });
 
   final Lang lang;
@@ -39,6 +44,13 @@ class Settings {
   final bool reduceMotion;
   final Assist assist;
 
+  /// Volumes 0..1; 0 is off.
+  final double sfx, music;
+  final bool voices, haptics;
+
+  /// Multiplies the tile size the table picks for the screen.
+  final double tileScale;
+
   Map<String, Object?> toJson() => {
     'lang': lang.name,
     'kanji': kanji,
@@ -47,6 +59,11 @@ class Settings {
     'speed': speed.name,
     'reduceMotion': reduceMotion,
     'assist': assist.name,
+    'sfx': sfx,
+    'music': music,
+    'voices': voices,
+    'haptics': haptics,
+    'tileScale': tileScale,
   };
 
   /// Unknown or missing values fall back to the defaults, so older or newer
@@ -54,6 +71,8 @@ class Settings {
   factory Settings.fromJson(Map<String, Object?> j) {
     T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>
         values.asNameMap()[name] ?? fallback;
+    double vol(Object? v, double fallback) =>
+        v is num ? v.toDouble().clamp(0, 1) : fallback;
     const d = Settings();
     return Settings(
       lang: pick(Lang.values, j['lang'], d.lang),
@@ -63,6 +82,13 @@ class Settings {
       speed: pick(BotSpeed.values, j['speed'], d.speed),
       reduceMotion: j['reduceMotion'] as bool? ?? d.reduceMotion,
       assist: pick(Assist.values, j['assist'], d.assist),
+      sfx: vol(j['sfx'], d.sfx),
+      music: vol(j['music'], d.music),
+      voices: j['voices'] as bool? ?? d.voices,
+      haptics: j['haptics'] as bool? ?? d.haptics,
+      tileScale: j['tileScale'] is num
+          ? (j['tileScale'] as num).toDouble().clamp(0.8, 1.4)
+          : d.tileScale,
     );
   }
 
@@ -74,6 +100,11 @@ class Settings {
     BotSpeed? speed,
     bool? reduceMotion,
     Assist? assist,
+    double? sfx,
+    double? music,
+    bool? voices,
+    bool? haptics,
+    double? tileScale,
   }) => Settings(
     lang: lang ?? this.lang,
     kanji: kanji ?? this.kanji,
@@ -82,6 +113,11 @@ class Settings {
     speed: speed ?? this.speed,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     assist: assist ?? this.assist,
+    sfx: sfx ?? this.sfx,
+    music: music ?? this.music,
+    voices: voices ?? this.voices,
+    haptics: haptics ?? this.haptics,
+    tileScale: tileScale ?? this.tileScale,
   );
 }
 

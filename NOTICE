@@ -8,4 +8,17 @@ Tile faces: "riichi-mahjong-tiles" by FluffyStuff
   https://github.com/FluffyStuff/riichi-mahjong-tiles
   License: CC0 1.0 (public domain). Path: app/assets/tiles/
 
+Call voices: synthesized with VOICEVOX (https://voicevox.hiroshiba.jp/).
+  VOICEVOX:玄野武宏, VOICEVOX:青山龍星, VOICEVOX:白上虎太郎
+    (VirVox Project, https://virvoxproject.wixsite.com/official)
+  VOICEVOX:四国めたん (東北ずん子・ずんだもんプロジェクト, https://zunko.jp/)
+  Path: app/assets/audio/voice/
+  These files are NOT covered by MIT OR Apache-2.0. They are used under the
+  VOICEVOX terms and each character's terms. Anyone reusing them must keep the
+  credit "VOICEVOX:<character>" and follow those terms, including the ban on
+  training voice models with them. Regenerate with tools/audio/voices.py.
+
+Sound effects and music: synthesized for this project by tools/audio/synth.py,
+  no samples. Released under CC0 1.0. Path: app/assets/audio/sfx/, music/
+
 Not affiliated with SEGA or the Yakuza / Ryu ga Gotoku series.

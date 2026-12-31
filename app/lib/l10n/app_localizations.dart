@@ -1513,6 +1513,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the browser, data lives in this site\'s storage: clearing site data deletes it. Export a backup now and then.'**
   String get webStorageHint;
+
+  /// No description provided for @sfxVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get sfxVolume;
+
+  /// No description provided for @musicVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get musicVolume;
+
+  /// No description provided for @voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Call voices'**
+  String get voices;
+
+  /// No description provided for @voicesCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'VOICEVOX: Kurono Takehiro, Aoyama Ryusei, Shirakami Kotarou, Shikoku Metan'**
+  String get voicesCredit;
+
+  /// No description provided for @haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration on your turn'**
+  String get haptics;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About and credits'**
+  String get about;
+
+  /// No description provided for @legalese.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 Sotoru · MIT OR Apache-2.0\nNot affiliated with SEGA or the Yakuza / Ryu ga Gotoku series.'**
+  String get legalese;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles: riichi-mahjong-tiles by FluffyStuff (CC0).\nVoices: VOICEVOX:玄野武宏, VOICEVOX:青山龍星, VOICEVOX:白上虎太郎, VOICEVOX:四国めたん.\nSound effects and music: made for Jantaku Mahjong (CC0).\nScoring checked against the mahjong Python library (MIT).'**
+  String get credits;
+
+  /// No description provided for @tileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile size'**
+  String get tileSize;
 }
 
 class _AppLocalizationsDelegate

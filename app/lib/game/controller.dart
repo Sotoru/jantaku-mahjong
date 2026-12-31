@@ -7,6 +7,7 @@ import 'package:jantaku_engine/jantaku_engine.dart';
 import 'package:jantaku_netplay/jantaku_netplay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../audio.dart';
 import '../net/host_server.dart';
 import '../net/ws_link.dart';
 import '../content/campaign.dart';
@@ -74,8 +75,15 @@ class GameController extends Notifier<GameSnapshot?> {
   final _verdicts = <Verdict>[];
   Object? _verdictView;
 
+  /// Sounds already played for the current view's log.
+  Object? _heardView;
+  int _heard = 0;
+  bool _myTurn = false;
+  late Audio _audio;
+
   @override
   GameSnapshot? build() {
+    _audio = ref.read(audioProvider);
     ref.onDispose(_teardown);
     ref.listen(settingsProvider.select((s) => s.assist), (_, a) {
       _client?.setAssist(a != Assist.off);
@@ -346,6 +354,9 @@ class GameController extends Notifier<GameSnapshot?> {
     _advice = null;
     _advisedFor = const [];
     _verdicts.clear();
+    _heardView = null;
+    _heard = 0;
+    _audio.music(false);
   }
 
   void _emit() {
@@ -379,6 +390,7 @@ class GameController extends Notifier<GameSnapshot?> {
       _advice = _tutor.advise(v, c.legal);
     }
     _record(c, phase);
+    _sound(c, phase);
     state = GameSnapshot(
       client: c,
       phase: phase,
@@ -438,6 +450,25 @@ class GameController extends Notifier<GameSnapshot?> {
         verdicts: _verdicts,
       );
     }
+  }
+
+  void _sound(RoomClient c, Phase phase) {
+    final a = _audio;
+    final v = c.view;
+    a.music(phase == Phase.playing || phase == Phase.handEnd);
+    if (v == null) return;
+    if (!identical(v, _heardView)) {
+      _heardView = v;
+      // A view rebuilt mid-hand (resume, reconnect) replays its log at once.
+      _heard = v.log.length > 3 ? v.log.length : 0;
+    }
+    if (v.log.length > _heard) {
+      a.playAll(cues(v.log.skip(_heard), c.seat ?? -1));
+      _heard = v.log.length;
+    }
+    final mine = c.legal.isNotEmpty && !v.ended;
+    if (mine && !_myTurn) a.haptic();
+    _myTurn = mine;
   }
 
   /// In riichi with nothing to decide, the drawn tile goes by itself.

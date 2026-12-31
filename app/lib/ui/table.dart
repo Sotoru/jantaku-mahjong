@@ -151,8 +151,7 @@ class _TableScreenState extends ConsumerState<TableScreen> {
     _names = [for (final p in snap.players) p.name];
     _assisted = [for (final p in snap.players) p.assist];
     // Hand of 14 plus melds must fit the width; rivers scale with the rest.
-    // ponytail: sizes from fixed ratios; a per-device tile-size setting comes
-    // with accessibility options.
+    final scale = ref.watch(settingsProvider.select((s) => s.tileScale));
     final width =
         box.maxWidth -
         (ref.read(settingsProvider).assist != Assist.off &&
@@ -160,8 +159,8 @@ class _TableScreenState extends ConsumerState<TableScreen> {
                 box.maxWidth >= 1000
             ? 300
             : 0);
-    final handW = min(width / 19, box.maxHeight / 7).clamp(18.0, 54.0);
-    final riverW = (box.biggest.shortestSide / 22).clamp(12.0, 30.0);
+    final handW = min(width / 19 * scale, box.maxHeight / 7).clamp(18.0, 64.0);
+    final riverW = (box.biggest.shortestSide / 22 * scale).clamp(12.0, 36.0);
     final opp = (riverW * 0.9).clamp(10.0, 24.0);
     final assist = ref.watch(settingsProvider.select((s) => s.assist));
     final tutor = assist != Assist.off && snap.seat >= 0;

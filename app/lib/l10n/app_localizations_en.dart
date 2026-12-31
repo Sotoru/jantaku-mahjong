@@ -818,4 +818,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webStorageHint =>
       'In the browser, data lives in this site\'s storage: clearing site data deletes it. Export a backup now and then.';
+
+  @override
+  String get sfxVolume => 'Sound effects';
+
+  @override
+  String get musicVolume => 'Music';
+
+  @override
+  String get voices => 'Call voices';
+
+  @override
+  String get voicesCredit =>
+      'VOICEVOX: Kurono Takehiro, Aoyama Ryusei, Shirakami Kotarou, Shikoku Metan';
+
+  @override
+  String get haptics => 'Vibration on your turn';
+
+  @override
+  String get about => 'About and credits';
+
+  @override
+  String get legalese =>
+      '© 2026 Sotoru · MIT OR Apache-2.0\nNot affiliated with SEGA or the Yakuza / Ryu ga Gotoku series.';
+
+  @override
+  String get credits =>
+      'Tiles: riichi-mahjong-tiles by FluffyStuff (CC0).\nVoices: VOICEVOX:玄野武宏, VOICEVOX:青山龍星, VOICEVOX:白上虎太郎, VOICEVOX:四国めたん.\nSound effects and music: made for Jantaku Mahjong (CC0).\nScoring checked against the mahjong Python library (MIT).';
+
+  @override
+  String get tileSize => 'Tile size';
 }

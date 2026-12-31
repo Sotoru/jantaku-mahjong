@@ -235,5 +235,14 @@
   "syncWrongCode": "Codice sbagliato.",
   "syncLost": "L'altro dispositivo non risponde.",
   "syncWebHint": "Dal browser puoi solo collegarti a un dispositivo che aspetta.",
-  "webStorageHint": "Nel browser i dati stanno nella memoria di questo sito: cancellando i dati del sito spariscono. Esporta un backup ogni tanto."
+  "webStorageHint": "Nel browser i dati stanno nella memoria di questo sito: cancellando i dati del sito spariscono. Esporta un backup ogni tanto.",
+  "sfxVolume": "Effetti sonori",
+  "musicVolume": "Musica",
+  "voices": "Voci delle chiamate",
+  "voicesCredit": "VOICEVOX: Kurono Takehiro, Aoyama Ryusei, Shirakami Kotarou, Shikoku Metan",
+  "haptics": "Vibrazione al tuo turno",
+  "about": "Informazioni e crediti",
+  "legalese": "© 2026 Sotoru · MIT OR Apache-2.0\nNon affiliato a SEGA né alla serie Yakuza / Ryu ga Gotoku.",
+  "credits": "Tessere: riichi-mahjong-tiles di FluffyStuff (CC0).\nVoci: VOICEVOX:玄野武宏, VOICEVOX:青山龍星, VOICEVOX:白上虎太郎, VOICEVOX:四国めたん.\nEffetti sonori e musica: creati per Jantaku Mahjong (CC0).\nPunteggi verificati con la libreria Python mahjong (MIT).",
+  "tileSize": "Dimensione delle tessere"
 }

@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jantaku_ai/jantaku_ai.dart';
 import 'package:jantaku_engine/jantaku_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/controller.dart';
+import '../version.dart';
 import '../l10n/app_localizations.dart';
 import '../settings.dart';
 import '../profile.dart';
@@ -197,6 +199,50 @@ class MenuScreen extends ConsumerWidget {
                 value: s.reduceMotion,
                 onChanged: (v) => set((x) => x.copyWith(reduceMotion: v)),
               ),
+              ListTile(
+                title: Text(l.tileSize),
+                subtitle: Slider(
+                  value: s.tileScale,
+                  min: 0.8,
+                  max: 1.4,
+                  divisions: 6,
+                  label: '${(s.tileScale * 100).round()}%',
+                  onChanged: (v) => set((x) => x.copyWith(tileScale: v)),
+                ),
+              ),
+              _volume(
+                l.sfxVolume,
+                s.sfx,
+                (v) => set((x) => x.copyWith(sfx: v)),
+              ),
+              _volume(
+                l.musicVolume,
+                s.music,
+                (v) => set((x) => x.copyWith(music: v)),
+              ),
+              SwitchListTile(
+                title: Text(l.voices),
+                subtitle: Text(l.voicesCredit),
+                value: s.voices,
+                onChanged: (v) => set((x) => x.copyWith(voices: v)),
+              ),
+              if (!kIsWeb)
+                SwitchListTile(
+                  title: Text(l.haptics),
+                  value: s.haptics,
+                  onChanged: (v) => set((x) => x.copyWith(haptics: v)),
+                ),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(l.about),
+                onTap: () => showAboutDialog(
+                  context: context,
+                  applicationName: l.appTitle,
+                  applicationVersion: appVersion,
+                  applicationLegalese: l.legalese,
+                  children: [const SizedBox(height: 12), Text(l.credits)],
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
                 l.keyboardHint,
@@ -208,6 +254,17 @@ class MenuScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _volume(String title, double value, ValueChanged<double> onChanged) =>
+      ListTile(
+        title: Text(title),
+        subtitle: Slider(
+          value: value,
+          divisions: 10,
+          label: '${(value * 100).round()}%',
+          onChanged: onChanged,
+        ),
+      );
 
   void _push(BuildContext context, Widget screen) =>
       Navigator.of(context)
